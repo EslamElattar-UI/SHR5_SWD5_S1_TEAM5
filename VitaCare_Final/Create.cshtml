@@ -1,0 +1,98 @@
+﻿@{
+    ViewData["Title"] = "New Sale";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+            <h3 class="mb-0">Complete New Sale</h3>
+        </div>
+
+        <div class="card-body p-4">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+            <form asp-controller="Sales" asp-action="Create" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Select Medicine</label>
+
+                    <select name="medicineId" class="form-select" required>
+                        <option value="">-- Choose Medicine --</option>
+
+                        @foreach (var medicine in (IEnumerable<SelectListItem>)ViewBag.Medicines)
+                        {
+                            <option value="@medicine.Value"
+                                    selected="@(medicine.Selected ? "selected" : null)">
+                                @medicine.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Quantity</label>
+                    <input type="number"
+                           name="quantity"
+                           class="form-control"
+                           min="1"
+                           required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Customer Name</label>
+                    <input type="text"
+                           name="customerName"
+                           class="form-control"
+                           maxlength="120"
+                           placeholder="Enter customer name" />
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox"
+                           name="hasPrescription"
+                           value="true"
+                           class="form-check-input"
+                           id="hasPrescription" />
+
+                    <label class="form-check-label" for="hasPrescription">
+                        Customer has a prescription
+                    </label>
+                </div>
+
+                <input type="hidden" name="hasPrescription" value="false" />
+
+                <div class="mb-3">
+                    <label class="form-label">Prescription Notes</label>
+                    <textarea name="prescriptionNotes"
+                              class="form-control"
+                              rows="3"
+                              maxlength="250"
+                              placeholder="Optional notes"></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        Complete Sale
+                    </button>
+
+                    <a asp-controller="Inventory"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        Back to Inventory
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,72 @@
+﻿@model Smart_Pharmacy_Management_System.Models.MedicineBatch
+
+@{
+    ViewData["Title"] = "Add Medicine Batch";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Add New Medicine Batch</h4>
+        </div>
+
+        <div class="card-body">
+            <h5 class="mb-4">
+                Medicine: @ViewBag.MedicineName
+            </h5>
+
+            <form asp-action="CreateBatch" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="MedicineId" value="@ViewBag.MedicineId" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="BatchNumber" class="form-label">Batch Number</label>
+                    <input asp-for="BatchNumber" class="form-control" />
+                    <span asp-validation-for="BatchNumber" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ExpiryDate" class="form-label">Expiry Date</label>
+                    <input asp-for="ExpiryDate" type="date" class="form-control" />
+                    <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Quantity" class="form-label">Quantity</label>
+                    <input asp-for="Quantity" type="number" min="1" class="form-control" />
+                    <span asp-validation-for="Quantity" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="UnitCost" class="form-label">Unit Cost</label>
+                    <input asp-for="UnitCost" type="number" step="0.01" min="0" class="form-control" />
+                    <span asp-validation-for="UnitCost" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SupplierId" class="form-label">Supplier</label>
+                    <select asp-for="SupplierId" asp-items="ViewBag.Suppliers" class="form-select">
+                        <option value="">Select Supplier (Optional)</option>
+                    </select>
+                    <span asp-validation-for="SupplierId" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success">Save Batch</button>
+
+                <a href="/Inventory/Batches?medicineId=@ViewBag.MedicineId"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,97 @@
+﻿@model IEnumerable<Smart_Pharmacy_Management_System.Models.Medicine>
+
+@{
+    ViewData["Title"] = "Expiry Alerts";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Medicine Expiry Alerts</h2>
+
+        <a href="/Inventory/Index" class="btn btn-secondary">
+            Back to Inventory
+        </a>
+    </div>
+
+    <div class="card shadow">
+
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">Expired and Expiring Medicines</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover text-center align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Medicine Name</th>
+                            <th>Barcode</th>
+                            <th>Stock</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var medicine in Model)
+                            {
+                                <tr>
+                                    <td>@medicine.Name</td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(medicine.Barcode)
+                                            ? "N/A"
+                                            : medicine.Barcode)
+                                    </td>
+
+                                    <td>@medicine.StockQuantity</td>
+
+                                    <td>@medicine.ExpiryDate.ToString("dd/MM/yyyy")</td>
+
+                                    <td>
+                                        @if (medicine.ExpiryDate.Date < DateTime.Today)
+                                        {
+                                            <span class="badge bg-danger">
+                                                Expired
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Expiring Soon
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-muted">
+                                    No expired or expiring medicines found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="text-muted">
+                Total Alerts: @(Model?.Count() ?? 0)
+            </p>
+
+        </div>
+    </div>
+
+</div>
