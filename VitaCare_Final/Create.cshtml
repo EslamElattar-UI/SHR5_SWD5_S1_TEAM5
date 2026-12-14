@@ -1,98 +1,197 @@
-﻿@{
-    ViewData["Title"] = "New Sale";
+@model project_course.Models.PurchaseInvoice
+@{
+    ViewData["Title"] = "New Purchase Invoice";
+    var medicinesList = ViewBag.Medicines as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
 }
 
 <div class="container mt-4">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-primary text-white py-3">
-            <h3 class="mb-0">Complete New Sale</h3>
+    <h2 class="mb-3">New Purchase Invoice</h2>
+
+    <form asp-action="Create" method="post" id="purchaseInvoiceForm">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="InvoiceNumber" class="form-label"></label>
+                <input asp-for="InvoiceNumber" class="form-control" />
+                <span asp-validation-for="InvoiceNumber" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="SupplierId" class="form-label">Supplier</label>
+                <select asp-for="SupplierId" asp-items="ViewBag.Suppliers" class="form-select">
+                    <option value="">-- Select Supplier --</option>
+                </select>
+                <span asp-validation-for="SupplierId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="PurchaseDate" class="form-label"></label>
+                <input asp-for="PurchaseDate" type="date" class="form-control" />
+                <span asp-validation-for="PurchaseDate" class="text-danger"></span>
+            </div>
         </div>
 
-        <div class="card-body p-4">
+        <hr />
 
-            @if (TempData["SuccessMessage"] != null)
-            {
-                <div class="alert alert-success">
-                    @TempData["SuccessMessage"]
-                </div>
-            }
-
-            <div asp-validation-summary="All" class="alert alert-danger"></div>
-
-            <form asp-controller="Sales" asp-action="Create" method="post">
-
-                @Html.AntiForgeryToken()
-
-                <div class="mb-3">
-                    <label class="form-label">Select Medicine</label>
-
-                    <select name="medicineId" class="form-select" required>
-                        <option value="">-- Choose Medicine --</option>
-
-                        @foreach (var medicine in (IEnumerable<SelectListItem>)ViewBag.Medicines)
-                        {
-                            <option value="@medicine.Value"
-                                    selected="@(medicine.Selected ? "selected" : null)">
-                                @medicine.Text
-                            </option>
-                        }
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Quantity</label>
-                    <input type="number"
-                           name="quantity"
-                           class="form-control"
-                           min="1"
-                           required />
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Customer Name</label>
-                    <input type="text"
-                           name="customerName"
-                           class="form-control"
-                           maxlength="120"
-                           placeholder="Enter customer name" />
-                </div>
-
-                <div class="form-check mb-3">
-                    <input type="checkbox"
-                           name="hasPrescription"
-                           value="true"
-                           class="form-check-input"
-                           id="hasPrescription" />
-
-                    <label class="form-check-label" for="hasPrescription">
-                        Customer has a prescription
-                    </label>
-                </div>
-
-                <input type="hidden" name="hasPrescription" value="false" />
-
-                <div class="mb-3">
-                    <label class="form-label">Prescription Notes</label>
-                    <textarea name="prescriptionNotes"
-                              class="form-control"
-                              rows="3"
-                              maxlength="250"
-                              placeholder="Optional notes"></textarea>
-                </div>
-
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-success">
-                        Complete Sale
-                    </button>
-
-                    <a asp-controller="Inventory"
-                       asp-action="Index"
-                       class="btn btn-secondary">
-                        Back to Inventory
-                    </a>
-                </div>
-
-            </form>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">Invoice Items</h4>
+            <button type="button" class="btn btn-success btn-sm" id="addItemBtn">+ Add Item</button>
         </div>
-    </div>
+
+        <div class="table-responsive mb-3">
+            <table class="table table-bordered align-middle" id="itemsTable">
+                <thead class="table-light">
+                    <tr>
+                        <th style="min-width: 180px;">Medicine</th>
+                        <th style="min-width: 130px;">Batch Number</th>
+                        <th style="min-width: 150px;">Expiry Date</th>
+                        <th style="min-width: 110px;">Quantity</th>
+                        <th style="min-width: 120px;">Unit Cost</th>
+                        <th style="min-width: 120px;">Subtotal</th>
+                        <th style="width: 80px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    <tr class="item-row">
+                        <td>
+                            <select name="Items[0].MedicineId" class="form-select medicine-select" required>
+                                <option value="">-- Select Medicine --</option>
+                                @foreach (var med in medicinesList)
+                                {
+                                    <option value="@med.Value">@med.Text</option>
+                                }
+                            </select>
+                        </td>
+                        <td>
+                            <input name="Items[0].BatchNumber" type="text" class="form-control batch-input" required />
+                        </td>
+                        <td>
+                            <input name="Items[0].ExpiryDate" type="date" class="form-control expiry-input" required />
+                        </td>
+                        <td>
+                            <input name="Items[0].Quantity" type="number" min="1" value="1" class="form-control qty-input" required />
+                        </td>
+                        <td>
+                            <input name="Items[0].UnitCost" type="number" step="0.01" min="0" value="0.00" class="form-control cost-input" required />
+                        </td>
+                        <td>
+                            <input type="text" class="form-control subtotal-display" value="0.00" readonly />
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-danger btn-sm remove-item-btn">X</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row justify-content-end">
+            <div class="col-md-4 mb-3">
+                <label asp-for="TotalAmount" class="form-label"></label>
+                <input asp-for="TotalAmount" id="totalAmountInput" type="number" step="0.01" class="form-control" readonly />
+                <span asp-validation-for="TotalAmount" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Invoice</button>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </form>
 </div>
+
+<script>
+    (function () {
+        const itemsBody = document.getElementById("itemsBody");
+        const addItemBtn = document.getElementById("addItemBtn");
+        const totalAmountInput = document.getElementById("totalAmountInput");
+
+        const medicineOptionsHtml = `
+            <option value="">-- Select Medicine --</option>
+            @foreach (var med in medicinesList)
+            {
+                <option value="@med.Value">@med.Text</option>
+            }
+        `;
+
+        function recalculateTotals() {
+            let grandTotal = 0;
+            const rows = itemsBody.querySelectorAll(".item-row");
+            rows.forEach(row => {
+                const qty = parseFloat(row.querySelector(".qty-input").value) || 0;
+                const cost = parseFloat(row.querySelector(".cost-input").value) || 0;
+                const subtotal = qty * cost;
+                row.querySelector(".subtotal-display").value = subtotal.toFixed(2);
+                grandTotal += subtotal;
+            });
+            if (totalAmountInput) {
+                totalAmountInput.value = grandTotal.toFixed(2);
+            }
+        }
+
+        function reindexRows() {
+            const rows = itemsBody.querySelectorAll(".item-row");
+            rows.forEach((row, index) => {
+                row.querySelector(".medicine-select").name = `Items[${index}].MedicineId`;
+                row.querySelector(".batch-input").name = `Items[${index}].BatchNumber`;
+                row.querySelector(".expiry-input").name = `Items[${index}].ExpiryDate`;
+                row.querySelector(".qty-input").name = `Items[${index}].Quantity`;
+                row.querySelector(".cost-input").name = `Items[${index}].UnitCost`;
+            });
+        }
+
+        addItemBtn.addEventListener("click", function () {
+            const newRow = document.createElement("tr");
+            newRow.className = "item-row";
+            newRow.innerHTML = `
+                <td>
+                    <select class="form-select medicine-select" required>
+                        ${medicineOptionsHtml}
+                    </select>
+                </td>
+                <td>
+                    <input type="text" class="form-control batch-input" required />
+                </td>
+                <td>
+                    <input type="date" class="form-control expiry-input" required />
+                </td>
+                <td>
+                    <input type="number" min="1" value="1" class="form-control qty-input" required />
+                </td>
+                <td>
+                    <input type="number" step="0.01" min="0" value="0.00" class="form-control cost-input" required />
+                </td>
+                <td>
+                    <input type="text" class="form-control subtotal-display" value="0.00" readonly />
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-danger btn-sm remove-item-btn">X</button>
+                </td>
+            `;
+            itemsBody.appendChild(newRow);
+            reindexRows();
+            recalculateTotals();
+        });
+
+        itemsBody.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-item-btn")) {
+                const rows = itemsBody.querySelectorAll(".item-row");
+                if (rows.length > 1) {
+                    e.target.closest(".item-row").remove();
+                    reindexRows();
+                    recalculateTotals();
+                } else {
+                    alert("At least one item is required.");
+                }
+            }
+        });
+
+        itemsBody.addEventListener("input", function (e) {
+            if (e.target.classList.contains("qty-input") || e.target.classList.contains("cost-input")) {
+                recalculateTotals();
+            }
+        });
+
+        recalculateTotals();
+    })();
+</script>
