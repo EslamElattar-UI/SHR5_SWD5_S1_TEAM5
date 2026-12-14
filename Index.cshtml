@@ -1,62 +1,53 @@
-@model IEnumerable<project_course.Models.Category>
+@model IEnumerable<project_course.Models.PurchaseInvoice>
 
 @{
-    ViewData["Title"] = "Categories";
+    ViewData["Title"] = "Purchases";
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">Categories</h2>
-        <a asp-action="Create" class="btn btn-primary">Add Category</a>
+        <h2>Purchase Invoices</h2>
+        <a asp-action="Create" class="btn btn-primary">New Purchase Invoice</a>
     </div>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success" role="alert">
-            @TempData["SuccessMessage"]
-        </div>
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
     }
 
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger" role="alert">
-            @TempData["ErrorMessage"]
-        </div>
-    }
-
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Description</th>
-                    <th style="width: 180px;">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model != null && Model.Any())
-                {
-                    foreach (var item in Model)
-                    {
-                        <tr>
-                            <td>@item.Id</td>
-                            <td>@item.Name</td>
-                            <td>@item.Description</td>
-                            <td>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
-                            </td>
-                        </tr>
-                    }
-                }
-                else
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Invoice Number</th>
+                <th>Supplier</th>
+                <th>Purchase Date</th>
+                <th>Total Amount</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
                 {
                     <tr>
-                        <td colspan="4" class="text-center">No categories found.</td>
+                        <td>@item.InvoiceNumber</td>
+                        <td>@item.Supplier?.Name</td>
+                        <td>@item.PurchaseDate.ToShortDateString()</td>
+                        <td>@item.TotalAmount</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Details</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
                     </tr>
                 }
-            </tbody>
-        </table>
-    </div>
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-center">No purchase invoices found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>
