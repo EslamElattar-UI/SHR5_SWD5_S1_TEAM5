@@ -1,27 +1,26 @@
-@model project_course.Models.Category
+@model project_course.Models.PurchaseInvoice
 
 @{
-    ViewData["Title"] = "Delete Category";
+    ViewData["Title"] = "Delete Purchase Invoice";
 }
 
 <div class="container mt-4">
-    <h2 class="mb-3 text-danger">Delete Category</h2>
-    <h4>Are you sure you want to delete this category?</h4>
+    <h2 class="mb-3 text-danger">Delete Purchase Invoice</h2>
+    <p>Are you sure you want to delete this purchase invoice?</p>
 
-    <div class="card mt-3 mb-3">
-        <div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-3">ID</dt>
-                <dd class="col-sm-9">@Model.Id</dd>
+    <dl class="row">
+        <dt class="col-sm-3">Invoice Number</dt>
+        <dd class="col-sm-9">@Model.InvoiceNumber</dd>
 
-                <dt class="col-sm-3">Name</dt>
-                <dd class="col-sm-9">@Model.Name</dd>
+        <dt class="col-sm-3">Supplier</dt>
+        <dd class="col-sm-9">@Model.Supplier?.Name</dd>
 
-                <dt class="col-sm-3">Description</dt>
-                <dd class="col-sm-9">@Model.Description</dd>
-            </dl>
-        </div>
-    </div>
+        <dt class="col-sm-3">Purchase Date</dt>
+        <dd class="col-sm-9">@Model.PurchaseDate.ToShortDateString()</dd>
+
+        <dt class="col-sm-3">Total Amount</dt>
+        <dd class="col-sm-9">@Model.TotalAmount</dd>
+    </dl>
 
     <form asp-action="Delete" method="post">
         @Html.AntiForgeryToken()
