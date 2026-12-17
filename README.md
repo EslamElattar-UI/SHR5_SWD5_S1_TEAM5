@@ -36,25 +36,23 @@
 
 ---
 
-## 📌 الفهرس (Table of Contents)
+## 📌 الفهرس (Table of Content## ## 📌 الفهرس (Table of Contents)
 
-1. [اسم المشروع وهويته (Project Brand & Identity)](#اسم-المشروع-وهويته-project-brand--identity)
-2. [فكرة المشروع والمشكلة والحل (Core Concept, Problem & Solution)](#فكرة-المشروع-والمشكلة-والحل-core-concept-problem--solution)
-3. [أهداف المشروع (Project Objectives)](#أهداف-المشروع-project-objectives)
-4. [البنية المعمارية للنظام (System Architecture)](#البنية-المعمارية-للنظام-system-architecture)
-5. [نموذج قاعدة البيانات (Database Design & ERD)](#نموذج-قاعدة-البيانات-database-design--erd)
-6. [سير العمل والعمليات الأساسية (Core Workflows & FEFO Logic)](#سير-العمل-والعمليات-الأساسية-core-workflows--fefo-logic)
-7. [أهم مميزات النظام (Key Features)](#أهم-مميزات-النظام-key-features)
-8. [إدارة الحسابات والأمان (Identity & Account Management)](#إدارة-الحسابات-والأمان-identity--account-management)
-9. [التقنيات والأدوات المستخدمة (Technology Stack)](#التقنيات-والأدوات-المستخدمة-technology-stack)
-10. [خطوات تشغيل المشروع (Getting Started & Setup)](#خطوات-تشغيل- المشروع-getting-started--setup)
-11. [لقطات وصور من المشروع (Screenshots & UI Showcase)](#لقطات-وصور-من-المشروع-screenshots--ui-showcase)
-12. [التحديات التي واجهتنا وكيفية حلها (Challenges & Solutions)](#التحديات-التي-واجهتنا-وكيفية-حلها-challenges--solutions)
-13. [الأفكار والتطويرات المستقبلية (Future Enhancements)](#الأفكار-والتطويرات-المستقبلية-future-enhancements)
-14. [فريق العمل وروابط التسليم (Team Members & Deliverables Links)](#فريق-العمل-وروابط-التسليم-team-members--deliverables-links)
-
----
-
+1. [اسم المشروع وهويته (Project Brand & Identity)](#brand-identity)
+2. [فكرة المشروع والمشكلة والحل (Core Concept, Problem & Solution)](#problem-solution)
+3. [أهداف المشروع (Project Objectives)](#objectives)
+4. [البنية المعمارية للنظام (System Architecture)](#architecture)
+5. [نموذج قاعدة البيانات (Database Design & ERD)](#database-erd)
+6. [سير العمل والعمليات الأساسية (Core Workflows & FEFO Logic)](#fefo-workflows)
+7. [أهم مميزات النظام (Key Features)](#key-features)
+8. [إدارة الحسابات والأمان (Identity & Account Management)](#identity-security)
+9. [التقنيات والأدوات المستخدمة (Technology Stack)](#tech-stack)
+10. [خطوات تشغيل المشروع (Getting Started & Setup)](#getting-started)
+11. [لقطات وصور من المشروع (Screenshots & UI Showcase)](#screenshots)
+12. [التحديات التي واجهتنا وكيفية حلها (Challenges & Solutions)](#challenges-solutions)
+13. [الأفكار والتطويرات المستقبلية (Future Enhancements)](#future-enhancements)
+14. [فريق العمل وروابط التسليم (Team Members & Deliverables Links)](#team-deliverables)
+<a id="brand-identity"></a>
 ## 🌟 اسم المشروع وهويته (Project Brand & Identity)
 
 * **اسم النظام:** **VitaCare** (`فيتا كير — نظام إدارة الصيدليات الذكي`)
