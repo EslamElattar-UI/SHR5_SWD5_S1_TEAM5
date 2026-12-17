@@ -132,7 +132,9 @@
 |  - Password Check, 2FA & Account | |  - Relational Entities &           |
 |    Management Operations         | |    Database Migrations             |
 +----------------------------------+ +------------------------------------+
-شرح طبقات النظام
+
+---
+### شرح طبقات النظام
 طبقة العرض (Presentation Layer): تضم واجهات ASP.NET Core MVC Views و Razor Pages المعتمدة على التصميم الموحد لـ VitaCare (#0d9488 و #0284c7 وبطاقات pharma-card)، وتدعم تبديل الاتجاه (RTL / LTR) والوضع البصري (Light / Dark Mode)، بالإضافة إلى التخصيصات اليدوية لصفحات Account/Manage.
 
 طبقة التطبيق ومنطق الأعمال (Application & Business Logic Layer): تضم الـ Controllers وخدمة PharmacyInventoryService المسؤولة عن تنفيذ قواعد المخزون والتشغيلات ومنطق الصرف وفق FEFO.
