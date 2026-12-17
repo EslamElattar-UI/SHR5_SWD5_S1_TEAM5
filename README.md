@@ -1,3 +1,21 @@
+<div align="center">
+  <img src="./banner.svg" alt="VitaCare Banner" width="100%" />
+</div>
+
+<h1 align="center">💊 نظام فيتا كير لإدارة الصيدليات الذكي (VitaCare)</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/DEPI-Full%20Stack%20.NET-0d9488?style=for-the-badge&logo=dotnet&logoColor=white" alt="DEPI Track"/>
+  <img src="https://img.shields.io/badge/ASP.NET%20Core-MVC%20%2F%20Razor-0284c7?style=for-the-badge&logo=dotnet&logoColor=white" alt="ASP.NET Core"/>
+  <img src="https://img.shields.io/badge/DATABASE-SQL%20Server-1e293b?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server"/>
+  <img src="https://img.shields.io/badge/INVENTORY-FEFO%20SYSTEM-059669?style=for-the-badge" alt="FEFO Logic"/>
+  <img src="https://img.shields.io/badge/UI%2FUX-RTL%20%7C%20LTR%20%26%20Dark%20Mode-7c3aed?style=for-the-badge" alt="UI Support"/>
+</p>
+
+> [!IMPORTANT]
+> **مشروع تخرج — مبادرة رواد مصر الرقمية (DEPI) | تراك Full Stack .NET (بالتعاون مع ITC)**  
+> يعتمد النظام على آلية **FEFO (First-Expired, First-Out)** لتصريف التشغيلات الأقدم صلاحية أولاً، مع دعم كامل للعربية والإنجليزية (**RTL / LTR**) والوضع الليلي والنهاري، ووحدة إدارة حسابات مؤمّنة بـ **ASP.NET Core Identity**.
+
 # 💊 VitaCare — Smart Pharmacy Management System
 
 > **Graduation Project — Digital Egypt Pioneers Initiative (DEPI) | Full Stack .NET Track (in collaboration with ITC)**  
