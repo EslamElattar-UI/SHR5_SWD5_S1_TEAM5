@@ -254,3 +254,96 @@
    ```bash
    git clone [YOUR_GITHUB_REPOSITORY_URL]
    cd [YOUR_PROJECT_FOLDER]PDF Booklet Link]
+
+
+   <a id="screenshots"></a>
+## 📸 لقطات وصور من المشروع (Screenshots & UI Showcase)
+
+ارفع صور الشاشات داخل مجلد منظم في المستودع (مثل `docs/screenshots/`) ثم استبدل المسارات التالية بالأسماء الفعلية للصور المرفوعة:
+
+### الشاشات التشغيلية والمخزنية
+
+* **لوحة التحكم الرئيسية (`Dashboard`):** تعرض ملخص العمليات والمخزون والتنبيهات بهوية **VitaCare**.
+
+  `![Dashboard](docs/screenshots/dashboard.png)`
+
+* **إدارة الأدوية والتشغيلات وصرف FEFO (`Medicines & FEFO Batches`):** توضح إدارة الأدوية والتشغيلات وتواريخ الصلاحية والكميات المتاحة (`StockQuantity > 0`) وتطبيق **FEFO**.
+
+  `![Medicines and FEFO Batches](docs/screenshots/batches-fefo.png)`
+
+* **المبيعات والمشتريات والفواتير (`Sales, Purchases & Invoices`):** تستعرض تسجيل المشتريات والمبيعات وإصدار الفواتير وتحديث أرصدة المخزون.
+
+  `![Sales and Invoices](docs/screenshots/sales-invoices.png)`
+
+### إدارة الحساب واللغات والأوضاع البصرية
+
+* **إدارة الحساب والأمان (`Identity / Account Manage`):** تُظهر تخصيص صفحات `Index` و`Email` (مع التحقق بكلمة المرور الحالية) و`ChangePassword` و`TwoFactorAuthentication` و`PersonalData` بنفس تصميم النظام.
+
+  `![Account Management](docs/screenshots/account-manage.png)`
+
+* **اللغات والاتجاه والأوضاع البصرية (`RTL / LTR & Dark / Light Mode`):** تُظهر التبديل بين العربية (`RTL`) والإنجليزية (`LTR`) وبين الوضع الليلي والنهاري عبر الصفحات.
+
+  `![RTL LTR and Theme Modes](docs/screenshots/themes-rtl-ltr.png)`
+
+---
+
+<a id="challenges-solutions"></a>
+## ⚠️ التحديات التي واجهتنا وكيفية حلها (Challenges & Solutions)
+
+خلال تطوير مشروع **VitaCare**، واجهنا عدة تحديات تقنية وتنظيمية وتم التعامل معها بشكل عملي:
+
+### 1. رجوع صفحات `Identity/Account/Manage` إلى القالب الافتراضي
+
+* **التحدي:** عند فتح صفحات إدارة الحساب الافتراضية في Identity كانت تظهر بتصميم مختلف عن هوية **VitaCare** أو تفقد إعدادات اللغة والوضع البصري.
+* **الحل:** قمنا بإنشاء `Overrides` يدوية لصفحات `Index` و`Email` و`ChangePassword` و`TwoFactorAuthentication` و`PersonalData` داخل `Areas/Identity/Pages/Account/Manage` وربطها بـ `~/Views/Shared/_Layout.cshtml` وتفعيل Tag Helpers في `_ViewImports.cshtml`.
+
+### 2. تأمين تحديث البريد الإلكتروني
+
+* **التحدي:** حماية عملية تغيير البريد الإلكتروني واسم المستخدم من أي تعديل غير موثق أثناء الجلسة.
+* **الحل:** اشتراط إدخال كلمة المرور الحالية والتحقق منها عبر `UserManager.CheckPasswordAsync` قبل إتمام التحديث.
+
+### 3. تنظيم صرف التشغيلات ومنع الأخطاء التشغيلية
+
+* **التحدي:** ضمان عدم صرف تشغيلات منتهية الصلاحية أو نفدت كميتها أو إهمال الأولوية الزمنية للصلاحية.
+* **الحل:** الاعتماد على ترتيب التشغيلات وفق **FEFO** مع التحقق من `StockQuantity > 0` واستبعاد التشغيلات الفارغة أو منتهية الصلاحية.
+
+### 4. الحفاظ على تناسق `RTL / LTR` و `Dark / Light Mode`
+
+* **التحدي:** ضمان اتساق الاتجاه والألوان والبطاقات (`pharma-card`) عند تغيير اللغة (`PharmaLang`) أو الوضع البصري (`data-pharma-theme`).
+* **الحل:** توحيد متغيرات التصميم وقواعد الاتجاه والسمات في القالب الرئيسي والصفحات المخصصة.
+
+---
+
+<a id="future-enhancements"></a>
+## 🔮 الأفكار والتطويرات المستقبلية (Future Enhancements)
+
+في المراحل القادمة لتطوير **VitaCare**، نخطط للتوسع في المجالات التالية:
+
+* 📱 **تطبيق هاتف محمول (`Mobile Application`):** تطوير تطبيق جوال مكمل لتسهيل المتابعة والعمليات السريعة من الهاتف.
+* 🤖 **التنبؤ الذكي بالطلب (`AI Demand Forecasting`):** الاستفادة من بيانات المبيعات والاستهلاك لبناء نماذج تتنبأ بالطلب وتساعد في جدولة إعادة الطلب.
+* 🏢 **التوسع متعدد الفروع (`Multi-Branch Scalability`):** دعم إدارة عدة فروع ومخزون مركزي وتقارير تحليلية أوسع.
+
+---
+
+<a id="team-deliverables"></a>
+## 👥 فريق العمل وروابط التسليم (Team Members & Deliverables Links)
+
+### بيانات الفريق والمشرف
+
+* **المشروع:** VitaCare — Smart Pharmacy Management System
+* **المبادرة / التراك:** DEPI — Full Stack .NET Track | ITC
+* **المشرف:** `[Supervisor Name]`
+* **أعضاء الفريق:**
+  1. `[Member 1 Name]` — `[Role]`
+  2. `[Member 2 Name]` — `[Role]`
+  3. `[Member 3 Name]` — `[Role]`
+  4. `[Member 4 Name]` — `[Role]`
+  5. `[Member 5 Name]` — `[Role]`
+
+### روابط التسليم المطلوبة
+
+* **مستودع الكود (`GitHub Repository`):** `[GitHub Repo URL]`
+* **الفيديو التعريفي (3 دقائق - MP4 1080p):** `[Video Link - Google Drive / YouTube]`
+* **الإنفوجرافيك (16:9):** `[Infographic Link - Google Drive]`
+* **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[Presentation Link]`
+* **كتيب المشروع (`Project Booklet PDF`):** `[PDF Booklet Link]`
