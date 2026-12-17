@@ -1,0 +1,211 @@
+﻿@using System.Globalization
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    bool isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    var currentPage = ViewContext.ActionDescriptor.DisplayName ?? "";
+    var activeNav = ViewData["ActivePage"]?.ToString() ?? "";
+
+    bool IsTabActive(string tabName, string pageFragment)
+    {
+        if (!string.IsNullOrEmpty(activeNav))
+            return activeNav.Contains(tabName, StringComparison.OrdinalIgnoreCase);
+        return currentPage.Contains(pageFragment, StringComparison.OrdinalIgnoreCase);
+    }
+}
+
+<style>
+    .vc-manage-hero {
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.12), rgba(2, 132, 199, 0.08));
+        border: 1px solid rgba(13, 148, 136, 0.2);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    [data-pharma-theme="dark"] .vc-manage-hero {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.14), rgba(56, 189, 248, 0.08));
+        border-color: rgba(45, 212, 191, 0.22);
+    }
+
+    .vc-manage-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
+        flex-shrink: 0;
+    }
+
+    .vc-manage-card {
+        border-radius: 18px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-pharma-theme="dark"] .vc-manage-card {
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .vc-manage-nav .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.72rem 1rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.94rem;
+        color: inherit;
+        transition: all 0.18s ease;
+        margin-bottom: 0.35rem;
+    }
+
+        .vc-manage-nav .nav-link:hover {
+            background-color: rgba(13, 148, 136, 0.1);
+            color: #0d9488;
+        }
+
+        .vc-manage-nav .nav-link.active {
+            background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 18px rgba(13, 148, 136, 0.28);
+        }
+
+    .vc-manage-content .btn-primary {
+        background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+        border: none;
+        border-radius: 11px;
+        padding: 0.65rem 1.35rem;
+        font-weight: 600;
+        box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+        .vc-manage-content .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(13, 148, 136, 0.35);
+        }
+
+    .vc-manage-content .btn-danger {
+        border-radius: 11px;
+        padding: 0.6rem 1.25rem;
+        font-weight: 600;
+    }
+
+    .vc-manage-content .form-control,
+    .vc-manage-content .form-select {
+        border-radius: 11px;
+        padding: 0.65rem 0.9rem;
+    }
+
+    .vc-manage-content .form-floating > .form-control,
+    .vc-manage-content .form-floating > .form-select {
+        border-radius: 12px;
+    }
+
+    .vc-manage-content h3,
+    .vc-manage-content h4 {
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .vc-manage-content a {
+        color: #0d9488;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .vc-manage-content a:hover {
+            text-decoration: underline;
+        }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="vc-manage-hero d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <span class="vc-manage-avatar">
+                <i class="bi bi-shield-lock-fill"></i>
+            </span>
+            <div>
+                <h2 class="fw-bold mb-1">
+                    @(isAr ? "إدارة الحساب والأمان" : "Manage Your Account")
+                </h2>
+                <p class="text-muted mb-0 small">
+                    @(isAr ? "تحديث بيانات الملف الشخصي، البريد الإلكتروني، كلمة المرور، والمصادقة الثنائية" : "Update your profile details, email address, password, and two-factor security")
+                </p>
+            </div>
+        </div>
+
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="bi bi-arrow-left-short me-1"></i>
+            @(isAr ? "العودة للرئيسية" : "Back to Dashboard")
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card pharma-card vc-manage-card p-3">
+                <div class="text-muted small fw-semibold px-2 mb-2">
+                    @(isAr ? "إعدادات الحساب" : "Account Settings")
+                </div>
+                <ul class="nav nav-pills flex-column vc-manage-nav">
+                    <li class="nav-item">
+                        <a class="nav-link @(IsTabActive("Index", "/Manage/Index") || currentPage.EndsWith("/Manage") ? "active" : "")"
+                           asp-area="Identity" asp-page="/Account/Manage/Index">
+                            <i class="bi bi-person-badge"></i>
+                            <span>@(isAr ? "الملف الشخصي" : "Profile")</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsTabActive("Email", "/Manage/Email") ? "active" : "")"
+                           asp-area="Identity" asp-page="/Account/Manage/Email">
+                            <i class="bi bi-envelope-check"></i>
+                            <span>@(isAr ? "البريد الإلكتروني" : "Email")</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsTabActive("ChangePassword", "/Manage/ChangePassword") ? "active" : "")"
+                           asp-area="Identity" asp-page="/Account/Manage/ChangePassword">
+                            <i class="bi bi-key"></i>
+                            <span>@(isAr ? "كلمة المرور" : "Password")</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsTabActive("TwoFactorAuthentication", "/Manage/TwoFactorAuthentication") ? "active" : "")"
+                           asp-area="Identity" asp-page="/Account/Manage/TwoFactorAuthentication">
+                            <i class="bi bi-phone-vibrate"></i>
+                            <span>@(isAr ? "المصادقة الثنائية (2FA)" : "Two-factor authentication")</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsTabActive("PersonalData", "/Manage/PersonalData") ? "active" : "")"
+                           asp-area="Identity" asp-page="/Account/Manage/PersonalData">
+                            <i class="bi bi-database-lock"></i>
+                            <span>@(isAr ? "البيانات الشخصية" : "Personal data")</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card pharma-card vc-manage-card vc-manage-content p-4 p-md-5">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

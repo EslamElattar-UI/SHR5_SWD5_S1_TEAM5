@@ -1,0 +1,204 @@
+﻿@page
+@using System.Globalization
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+@inject SignInManager<IdentityUser> SignInManager
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Profile - VitaCare";
+
+    var cookieLang = ViewContext.HttpContext.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    bool isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    var currentUser = await UserManager.GetUserAsync(User);
+    string? statusMessage = null;
+    bool isError = false;
+
+    if (HttpMethods.IsPost(Request.Method) && currentUser != null)
+    {
+        var newPhone = Request.Form["PhoneNumber"].ToString().Trim();
+        var setPhoneResult = await UserManager.SetPhoneNumberAsync(currentUser, string.IsNullOrEmpty(newPhone) ? null : newPhone);
+
+        if (!setPhoneResult.Succeeded)
+        {
+            isError = true;
+            statusMessage = isAr ? "حدث خطأ غير متوقع أثناء تحديث رقم الهاتف." : "Unexpected error when trying to set phone number.";
+        }
+        else
+        {
+            await SignInManager.RefreshSignInAsync(currentUser);
+            statusMessage = isAr ? "تم تحديث ملفك الشخصي بنجاح." : "Your profile has been updated.";
+        }
+    }
+
+    var userName = currentUser?.UserName ?? User.Identity?.Name ?? "";
+    var phoneNumber = currentUser?.PhoneNumber ?? "";
+}
+
+<style>
+    .vc-profile-hero {
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.14), rgba(2, 132, 199, 0.09));
+        border: 1px solid rgba(13, 148, 136, 0.22);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+    }
+
+    [data-pharma-theme="dark"] .vc-profile-hero {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(56, 189, 248, 0.09));
+        border-color: rgba(45, 212, 191, 0.25);
+    }
+
+    .vc-profile-badge {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
+        flex-shrink: 0;
+    }
+
+    .vc-btn-primary {
+        background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+        border: none;
+        border-radius: 11px;
+        padding: 0.65rem 1.4rem;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
+    }
+
+        .vc-btn-primary:hover {
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+    .vc-manage-sidebar {
+        position: relative;
+        z-index: 5;
+    }
+
+    .vc-nav-pill {
+        position: relative;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.7rem 1rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        color: inherit;
+        margin-bottom: 0.35rem;
+        cursor: pointer;
+    }
+
+        .vc-nav-pill:hover {
+            background-color: rgba(13, 148, 136, 0.1);
+            color: #0d9488;
+        }
+
+        .vc-nav-pill.active {
+            background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+            color: #fff !important;
+            box-shadow: 0 8px 18px rgba(13, 148, 136, 0.28);
+        }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="vc-profile-hero d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <span class="vc-profile-badge">
+                <i class="bi bi-person-check-fill"></i>
+            </span>
+            <div>
+                <h2 class="fw-bold mb-1">
+                    @(isAr ? "إدارة الحساب والملف الشخصي" : "Manage Your Account")
+                </h2>
+                <p class="text-muted mb-0 small">
+                    @(isAr ? "عرض بيانات الحساب وتحديث رقم الهاتف وإعدادات الأمان" : "View account details, update phone number, and manage security")
+                </p>
+            </div>
+        </div>
+
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="bi bi-arrow-left-short me-1"></i>
+            @(isAr ? "العودة للرئيسية" : "Back to Dashboard")
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card pharma-card vc-manage-sidebar p-3 rounded-4 border-0 shadow-sm">
+                <div class="text-muted small fw-semibold px-2 mb-2">
+                    @(isAr ? "إعدادات الحساب" : "Account Settings")
+                </div>
+                <a class="vc-nav-pill active" asp-area="Identity" asp-page="/Account/Manage/Index">
+                    <i class="bi bi-person-badge"></i>
+                    <span>@(isAr ? "الملف الشخصي" : "Profile")</span>
+                </a>
+                <a class="vc-nav-pill" asp-area="Identity" asp-page="/Account/Manage/Email">
+                    <i class="bi bi-envelope-check"></i>
+                    <span>@(isAr ? "البريد الإلكتروني" : "Email")</span>
+                </a>
+                <a class="vc-nav-pill" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">
+                    <i class="bi bi-key"></i>
+                    <span>@(isAr ? "كلمة المرور" : "Password")</span>
+                </a>
+                <a class="vc-nav-pill" asp-area="Identity" asp-page="/Account/Manage/TwoFactorAuthentication">
+                    <i class="bi bi-phone-vibrate"></i>
+                    <span>@(isAr ? "المصادقة الثنائية (2FA)" : "Two-factor authentication")</span>
+                </a>
+                <a class="vc-nav-pill" asp-area="Identity" asp-page="/Account/Manage/PersonalData">
+                    <i class="bi bi-database-lock"></i>
+                    <span>@(isAr ? "البيانات الشخصية" : "Personal data")</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card pharma-card p-4 p-md-5 rounded-4 border-0 shadow-sm">
+                <h4 class="fw-bold mb-4">
+                    @(isAr ? "الملف الشخصي" : "Profile")
+                </h4>
+
+                @if (!string.IsNullOrEmpty(statusMessage))
+                {
+                    <div class="alert @(isError ? "alert-danger" : "alert-success") rounded-3 mb-4">
+                        @statusMessage
+                    </div>
+                }
+
+                <form method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            @(isAr ? "اسم المستخدم / البريد" : "Username")
+                        </label>
+                        <input type="text" class="form-control rounded-3" value="@userName" disabled />
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="PhoneNumber" class="form-label fw-semibold">
+                            @(isAr ? "رقم الهاتف" : "Phone number")
+                        </label>
+                        <input id="PhoneNumber" name="PhoneNumber" type="tel" class="form-control rounded-3"
+                               value="@phoneNumber" placeholder="@(isAr ? "أدخل رقم الهاتف" : "Enter your phone number")" />
+                    </div>
+
+                    <button type="submit" class="btn vc-btn-primary">
+                        <i class="bi bi-check2-circle me-1"></i>
+                        @(isAr ? "حفظ التغييرات" : "Save")
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

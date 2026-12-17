@@ -1,0 +1,165 @@
+﻿@page
+@using System.Globalization
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+@inject SignInManager<IdentityUser> SignInManager
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Two-Factor Authentication - VitaCare";
+
+    var cookieLang = ViewContext.HttpContext.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    bool isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    var currentUser = await UserManager.GetUserAsync(User);
+    string? statusMessage = null;
+
+    if (HttpMethods.IsPost(Request.Method) && currentUser != null)
+    {
+        var actionType = Request.Form["ActionType"].ToString();
+        if (actionType == "Disable")
+        {
+            await UserManager.SetTwoFactorEnabledAsync(currentUser, false);
+            await SignInManager.RefreshSignInAsync(currentUser);
+            statusMessage = isAr ? "تم تعطيل المصادقة الثنائية." : "Two-factor authentication has been disabled.";
+        }
+        else if (actionType == "Enable")
+        {
+            await UserManager.SetTwoFactorEnabledAsync(currentUser, true);
+            await SignInManager.RefreshSignInAsync(currentUser);
+            statusMessage = isAr ? "تم تفعيل المصادقة الثنائية." : "Two-factor authentication has been enabled.";
+        }
+    }
+
+    var is2faEnabled = currentUser != null && await UserManager.GetTwoFactorEnabledAsync(currentUser);
+}
+
+<style>
+    .vc-manage-hero {
+        background: linear-gradient(135deg, rgba(13, 148, 136, 0.14), rgba(2, 132, 199, 0.09));
+        border: 1px solid rgba(13, 148, 136, 0.22);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+    }
+
+    [data-pharma-theme="dark"] .vc-manage-hero {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(56, 189, 248, 0.09));
+        border-color: rgba(45, 212, 191, 0.25);
+    }
+
+    .vc-manage-badge {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: 0 10px 24px rgba(13, 148, 136, 0.28);
+        flex-shrink: 0;
+    }
+
+    .vc-btn-primary {
+        background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+        border: none;
+        border-radius: 11px;
+        padding: 0.65rem 1.4rem;
+        font-weight: 600;
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
+    }
+
+        .vc-btn-primary:hover {
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+    .vc-nav-pill {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.7rem 1rem;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        color: inherit;
+        margin-bottom: 0.35rem;
+    }
+
+        .vc-nav-pill:hover {
+            background-color: rgba(13, 148, 136, 0.1);
+            color: #0d9488;
+        }
+
+        .vc-nav-pill.active {
+            background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+            color: #fff !important;
+            box-shadow: 0 8px 18px rgba(13, 148, 136, 0.28);
+        }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="vc-manage-hero d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <span class="vc-manage-badge"><i class="bi bi-phone-vibrate-fill"></i></span>
+            <div>
+                <h2 class="fw-bold mb-1">@(isAr ? "المصادقة الثنائية (2FA)" : "Two-Factor Authentication")</h2>
+                <p class="text-muted mb-0 small">@(isAr ? "إدارة طبقة الأمان الإضافية لحسابك" : "Manage two-factor authentication settings for your account")</p>
+            </div>
+        </div>
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary rounded-3">
+            <i class="bi bi-arrow-left-short me-1"></i>@(isAr ? "العودة للرئيسية" : "Back to Dashboard")
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card pharma-card p-3 rounded-4 border-0 shadow-sm">
+                <div class="text-muted small fw-semibold px-2 mb-2">@(isAr ? "إعدادات الحساب" : "Account Settings")</div>
+                <a class="vc-nav-pill" asp-area="Identity" asp-page="/Account/Manage/Index"><i class="bi bi-person-badge"></i><span>@(isAr ? "الملف الشخصي" : "Profile")</span></a>
+                <a class="vc-nav-pill" asp-area="Identity" asp-page="/Account/Manage/Email"><i class="bi bi-envelope-check"></i><span>@(isAr ? "البريد الإلكتروني" : "Email")</span></a>
+                <a class="vc-nav-pill" asp-area="Identity" asp-page="/Account/Manage/ChangePassword"><i class="bi bi-key"></i><span>@(isAr ? "كلمة المرور" : "Password")</span></a>
+                <a class="vc-nav-pill active" asp-area="Identity" asp-page="/Account/Manage/TwoFactorAuthentication"><i class="bi bi-phone-vibrate"></i><span>@(isAr ? "المصادقة الثنائية (2FA)" : "Two-factor authentication")</span></a>
+                <a class="vc-nav-pill" asp-area="Identity" asp-page="/Account/Manage/PersonalData"><i class="bi bi-database-lock"></i><span>@(isAr ? "البيانات الشخصية" : "Personal data")</span></a>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card pharma-card p-4 p-md-5 rounded-4 border-0 shadow-sm">
+                <h4 class="fw-bold mb-3">@(isAr ? "حالة المصادقة الثنائية (2FA)" : "Two-Factor Authentication Status")</h4>
+
+                @if (!string.IsNullOrEmpty(statusMessage))
+                {
+                    <div class="alert alert-success rounded-3 mb-4">@statusMessage</div>
+                }
+
+                <div class="mb-4">
+                    <span class="badge @(is2faEnabled ? "bg-success" : "bg-secondary") px-3 py-2 rounded-pill fs-6">
+                        @(is2faEnabled ? (isAr ? "مفعّلة" : "Enabled") : (isAr ? "غير مفعّلة" : "Disabled"))
+                    </span>
+                </div>
+
+                <form method="post">
+                    @Html.AntiForgeryToken()
+                    @if (is2faEnabled)
+                    {
+                        <input type="hidden" name="ActionType" value="Disable" />
+                        <button type="submit" class="btn btn-warning rounded-3 fw-semibold px-4 py-2">
+                            @(isAr ? "تعطيل المصادقة الثنائية" : "Disable 2FA")
+                        </button>
+                    }
+                    else
+                    {
+                        <input type="hidden" name="ActionType" value="Enable" />
+                        <button type="submit" class="btn vc-btn-primary">
+                            @(isAr ? "تفعيل المصادقة الثنائية" : "Enable 2FA")
+                        </button>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

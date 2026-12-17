@@ -1,0 +1,11 @@
+﻿@using System.Globalization
+@{
+    Layout = "_Layout.cshtml";
+
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    bool isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    ViewData["IsArabicIdentity"] = isAr;
+}
