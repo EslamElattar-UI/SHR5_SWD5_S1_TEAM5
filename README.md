@@ -1,57 +1,44 @@
-راجعت الملف بالكامل وصلّحت فيه كل المشاكل اللي كانت ظاهرة:
-
-* ظبطت مسار الصورة على **`./Vitacare.svg`** عشان تطابق اسم الملف الفعلي في الريبو، وشلت اللوجو الزائد من شارة `DEPI`، وحذفت العنوان المكرر في البداية عشان يكون في عنوان رئيسي واحد نظيف.
-* صلّحت الفهرس بالكامل وشلت اللخبطة اللي كانت في سطر العنوان وفي سطور الروابط، ووزّعت الـ `<a id="..."></a>` فوق كل عنوان من الـ 14 عنوان (بما فيهم `screenshots`، `challenges-solutions`، `future-enhancements`، و`team-deliverables` اللي مكانوش مترتبين صح).
-
-ده ملف `README.md` كامل وجاهز للنسخ مباشرة:
-
-```markdown
-<div align="center">
-  <img src="./Vitacare.svg" alt="VitaCare Banner" width="100%" />
-</div>
-
-<h1 align="center">💊 نظام فيتا كير لإدارة الصيدليات الذكي (VitaCare)</h1>
-
 <p align="center">
-  <img src="https://img.shields.io/badge/DEPI-Full%20Stack%20.NET-0d9488?style=for-the-badge" alt="DEPI Track"/>
-  <img src="https://img.shields.io/badge/ASP.NET%20Core-MVC%20%2F%20Razor-0284c7?style=for-the-badge&logo=dotnet&logoColor=white" alt="ASP.NET Core"/>
-  <img src="https://img.shields.io/badge/DATABASE-SQL%20Server-1e293b?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server"/>
-  <img src="https://img.shields.io/badge/INVENTORY-FEFO%20SYSTEM-059669?style=for-the-badge" alt="FEFO Logic"/>
-  <img src="https://img.shields.io/badge/UI%2FUX-RTL%20%7C%20LTR%20%26%20Dark%20Mode-7c3aed?style=for-the-badge" alt="UI Support"/>
+  <img src="./Vitacare.svg" alt="VitaCare Banner" width="100%">
 </p>
+
+# 💊 نظام فيتا كير لإدارة الصيدليات الذكي (VitaCare — Smart Pharmacy Management System)
+
+<div align="center">
+
+  [![DEPI Track](https://img.shields.io/badge/DEPI-Full%20Stack%20.NET-0d9488?style=for-the-badge)](https://github.com/EslamElattar-UI)
+  [![Framework](https://img.shields.io/badge/ASP.NET%20Core-MVC%20%2F%20Razor-0284c7?style=for-the-badge&logo=dotnet&logoColor=white)](https://github.com/EslamElattar-UI)
+  [![Database](https://img.shields.io/badge/Database-SQL%20Server-1e293b?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://github.com/EslamElattar-UI)
+  [![Dispensing Engine](https://img.shields.io/badge/Dispensing-FEFO%20Engine-059669?style=for-the-badge)](https://github.com/EslamElattar-UI)
+  [![Localization & Theme](https://img.shields.io/badge/UI-RTL%20%7C%20LTR%20%26%20Dark%20Mode-7c3aed?style=for-the-badge)](https://github.com/EslamElattar-UI)
+
+</div>
 
 > [!IMPORTANT]
 > **مشروع تخرج — مبادرة رواد مصر الرقمية (DEPI) | تراك Full Stack .NET (بالتعاون مع ITC)**  
-> يعتمد النظام على آلية **FEFO (First-Expired, First-Out)** لتصريف التشغيلات الأقدم صلاحية أولاً، مع دعم كامل للعربية والإنجليزية (**RTL / LTR**) والوضع الليلي والنهاري، ووحدة إدارة حسابات مؤمّنة بـ **ASP.NET Core Identity**.
-
-> **Graduation Project — Digital Egypt Pioneers Initiative (DEPI) | Full Stack .NET Track (in collaboration with ITC)**  
-> A smart web-based pharmacy management system built with **ASP.NET Core MVC**, **Entity Framework Core**, **SQL Server**, and **ASP.NET Core Identity**, featuring **FEFO (First-Expired, First-Out)** batch dispensing, stock & expiry tracking, sales/purchases workflows, full **Arabic/English (RTL/LTR)** localization, and **Light/Dark** theme support.
+> منصة ويب متكاملة لإدارة الصيدليات مبنية باستخدام **ASP.NET Core MVC** و **Entity Framework Core** و **SQL Server** و **ASP.NET Core Identity**، تركز على تطبيق معيار **FEFO (First-Expired, First-Out)** في صرف التشغيلات، ومتابعة المخزون والنواقص والصلاحية، وإدارة المشتريات والمبيعات والفواتير، مع دعم كامل للغتين العربية والإنجليزية (**RTL / LTR**) والوضعين النهاري والليلي (**Light / Dark Mode**) وتخصيص صفحات إدارة الحساب (`Account/Manage`).
 
 ---
 
 ## 🔐 بيانات الدخول الأولية للتجربة (Demo Credentials)
+لتسهيل مراجعة وتقييم النظام من قبل لجنة التحكيم دون الحاجة لإنشاء حسابات جديدة في بيئة الاختبار، يرجى استبدال القيم التالية ببيانات حسابات الاختبار الفعلية في نسختك قبل التسليم النهائي:
 
-> **ملاحظة:** استبدل القيم التالية ببيانات حسابات الاختبار الفعلية في بيئة التطوير/العرض الخاصة بالمشروع قبل نشر الملف.
-
-- **Admin / Pharmacist Account:**
-  - **Email / Username:** `[demo-admin@vitacare.local]`
-  - **Password:** `[DemoPassword!123]`
-- **Standard Staff / User Account:**
-  - **Email / Username:** `[demo-user@vitacare.local]`
-  - **Password:** `[DemoUserPassword!123]`
+| الدور (Role) | البريد الإلكتروني / اسم المستخدم | كلمة المرور (Password) | الوصف والصلاحيات (Description & Access) |
+| :--- | :--- | :--- | :--- |
+| 👨‍💼 **مدير / صيدلي (Admin / Pharmacist)** | `[demo-admin@vitacare.local]` | `[DemoPassword!123]` | إدارة كتالوج الأدوية والتشغيلات وفق **FEFO**، متابعة النواقص وتواريخ الصلاحية، إدارة المشتريات والمبيعات والفواتير، ومراجعة مؤشرات التشغيل. |
+| 👤 **مستخدم مصادق عليه (Authenticated User)** | `[demo-user@vitacare.local]` | `[DemoUserPassword!123]` | الوصول إلى الواجهات المسموحة وإدارة بيانات الحساب الشخصية والأمان (`Profile`, `Email` مع التحقق بكلمة المرور الحالية، `ChangePassword`, `2FA`, و`PersonalData`). |
 
 ---
 
 ## 📌 الفهرس (Table of Contents)
-
 1. [اسم المشروع وهويته (Project Brand & Identity)](#brand-identity)
 2. [فكرة المشروع والمشكلة والحل (Core Concept, Problem & Solution)](#problem-solution)
 3. [أهداف المشروع (Project Objectives)](#objectives)
 4. [البنية المعمارية للنظام (System Architecture)](#architecture)
 5. [نموذج قاعدة البيانات (Database Design & ERD)](#database-erd)
-6. [سير العمل والعمليات الأساسية (Core Workflows & FEFO Logic)](#fefo-workflows)
+6. [سير العمل ومنطق الصرف FEFO (Core Workflows & FEFO Logic)](#fefo-workflows)
 7. [أهم مميزات النظام (Key Features)](#key-features)
-8. [إدارة الحسابات والأمان (Identity & Account Management)](#identity-security)
+8. [إدارة الحسابات وتخصيص Identity (Identity & Account Management)](#identity-security)
 9. [التقنيات والأدوات المستخدمة (Technology Stack)](#tech-stack)
 10. [خطوات تشغيل المشروع (Getting Started & Setup)](#getting-started)
 11. [لقطات وصور من المشروع (Screenshots & UI Showcase)](#screenshots)
@@ -63,10 +50,17 @@
 
 <a id="brand-identity"></a>
 ## 🌟 اسم المشروع وهويته (Project Brand & Identity)
+* **اسم المشروع:** **VitaCare** (`فيتا كير — نظام إدارة الصيدليات الذكي`)
+* **هوية المشروع:** نظام ويب صيدلاني يجمع بين الدقة التشغيلية في تتبع الأدوية والتشغيلات وسهولة الاستخدام اليومي.
+* **الرمزية والهوية البصرية:**
+  * يعتمد النظام على **Teal (`#0d9488`)** كلون أساسي و **Sky / Cyan (`#0284c7`)** كلون ثانوي يعكسان الطابع الطبي والوضوح البصري.
+  * تُعرض العناصر والمحتوى داخل بطاقات `pharma-card` متسقة الحواف والتباين.
+  * يدعم النظام التبديل بين اللغة العربية (**RTL**) واللغة الإنجليزية (**LTR**) عبر كوكي اللغة (`PharmaLang`) والثقافة الحالية، كما يدعم الوضع النهاري (**Light Mode**) والوضع الليلي (**Dark Mode**) عبر `data-pharma-theme`.
 
-- **اسم النظام:** **VitaCare** (`فيتا كير — نظام إدارة الصيدليات الذكي`)
-- **الهوية البصرية:** نظام تصميم موحد يعتمد على درجتي **Teal (`#0d9488`)** و **Sky / Cyan (`#0284c7`)** مع بطاقات `pharma-card` نظيفة ومتباينة.
-- **الواجهة والاتجاه:** دعم كامل للغتين العربية (**RTL**) والإنجليزية (**LTR**) عبر كوكي اللغة (`PharmaLang`) والثقافة الحالية، مع دعم الوضع النهاري (**Light Mode**) والوضع الليلي (**Dark Mode**) عبر `data-pharma-theme`.
+> [!TIP]
+> 💡 **فلسفة التصميم وتجربة المستخدم في VitaCare:**
+> * **وضوح البيانات التشغيلية:** تنظيم شاشات الأدوية والتشغيلات والمبيعات والمشتريات والفواتير بأسلوب يسهل قراءة الكميات وتواريخ الصلاحية بسرعة أثناء العمل اليومي.
+> * **ثبات التجربة عبر جميع الصفحات:** الحفاظ على نفس هوية **VitaCare** واتجاه الصفحة (`RTL / LTR`) والوضع البصري (`Light / Dark Mode`) حتى داخل صفحات `Identity/Account/Manage` التي تميل في المشاريع الافتراضية للخروج عن تصميم التطبيق الرئيسي.
 
 ---
 
@@ -74,205 +68,67 @@
 ## 💡 فكرة المشروع والمشكلة والحل (Core Concept, Problem & Solution)
 
 ### المشكلة (Business Problem)
-- صعوبة متابعة نواقص الأدوية لحظياً وتأخر التنبيه لإعادة الطلب.
-- ارتفاع مخاطر الهدر المالي والسلامة الدوائية بسبب قرب انتهاء الصلاحية أو انتهاء صلاحية بعض التشغيلات (`Batches`).
-- أخطاء المتابعة اليدوية للتشغيلات وعدم وجود آلية منظمة لصرف المخزون حسب الصلاحية.
-- تشتت تجربة إدارة الحسابات الشخصية أو عدم تناسقها مع هوية النظام واللغات والأوضاع البصرية.
+تواجه إدارة الصيدليات والمخزون الدوائي عدة تحديات عملية واضحة عند الاعتماد على المتابعة اليدوية أو الأنظمة غير المترابطة:
+1. **تأخر رصد النواقص (Untracked Stock Shortages):** صعوبة متابعة انخفاض المخزون لحظياً قبل نفاد الأصناف المطلوبة بشكل مفاجئ.
+2. **مخاطر الصلاحية والهدر (Expiry & Waste Risks):** وجود تشغيلات (`Batches`) قريبة من انتهاء الصلاحية أو منتهية الصلاحية بالفعل مما يرفع احتمالية الهدر المالي أو مخاطر الاستخدام غير الآمن.
+3. **أخطاء تتبع التشغيلات وصرفها (Batch Tracking & Dispensing Errors):** غياب آلية واضحة ومنضبطة لصرف التشغيلات حسب الصلاحية ومع التحقق من الكميات المتاحة فعلياً.
+4. **عدم اتساق واجهات الحساب واللغات/الأوضاع:** اختلاف شكل بعض الصفحات الإدارية أو صفحات الحساب عن هوية النظام أو فقدان إعدادات اللغة (`RTL / LTR`) والوضع الليلي والنهاري.
 
 ### الحل المقترح (Proposed Solution)
-يوفر **VitaCare** منصة ويب مركزية متكاملة لإدارة عمليات الصيدلية اليومية من خلال:
-- تتبع التشغيلات (`Batches`) وتواريخ الصلاحية وتطبيق منطق **FEFO (First-Expired, First-Out)** لصرف التشغيلات الأقدم صلاحية أولاً.
-- عرض التشغيلات المتاحة ذات الكمية الفعالة (`StockQuantity > 0`) ومنع الاعتماد على التشغيلات الفارغة أو منتهية الصلاحية.
-- ربط عمليات الشراء والمبيعات والفواتير والمخزون ضمن دورة عمل مترابطة.
-- توحيد هوية **VitaCare** عبر واجهات النظام وصفحات إدارة الحساب (`Areas/Identity/Pages/Account/Manage`).
+يوفر **VitaCare** منصة ويب مركزية متكاملة لإدارة عمليات الصيدلية وتنظيم المخزون والتشغيلات من خلال:
+1. **تطبيق معيار FEFO (First-Expired, First-Out):** صرف التشغيلات ذات أقرب تاريخ انتهاء صلاحية أولاً لضمان استخدام المخزون الأقدم صلاحية قبل انتهائه.
+2. **التحقق من الكمية الفعالة (`StockQuantity > 0`):** قصر الصرف والتشغيل الفعال على التشغيلات ذات الكمية المتاحة الموجبة واستبعاد التشغيلات الفارغة أو منتهية الصلاحية.
+3. **إدارة متكاملة للمخزون والعمليات اليومية:** الربط بين كتالوج الأدوية، التشغيلات، المشتريات، المبيعات، الفواتير، ومتابعة النواقص والصلاحية.
+4. **توحيد الهوية والأمان (`Identity/Account/Manage`):** تقديم واجهة موحدة بهوية **VitaCare** مع دعم **RTL / LTR** و **Light / Dark Mode** وضوابط أمان واضحة لإدارة الحسابات.
 
 ---
 
 <a id="objectives"></a>
 ## 🎯 أهداف المشروع (Project Objectives)
 
-1. **ضبط المخزون والصلاحية:** تقليل الفاقد الدوائي وتحسين دقة صرف التشغيلات عبر تطبيق قاعدة **FEFO**.
-2. **أتمتة العمليات اليومية:** تنظيم إدارة الأدوية، التشغيلات، المشتريات، المبيعات، الفواتير، وتنبيهات النواقص.
-3. **تعزيز أمان الحسابات:** توفير إدارة متكاملة للملف الشخصي، البريد الإلكتروني (مع التحقق من كلمة المرور الحالية)، كلمة المرور، المصادقة الثنائية (`2FA`)، والبيانات الشخصية.
-4. **تقديم تجربة مستخدم متسقة:** دعم التبديل السلس بين العربية (`RTL`) والإنجليزية (`LTR`) وبين الوضع الليلي والنهاري عبر جميع الصفحات.
+تم تحديد أهداف مشروع **VitaCare** لتغطية الجوانب التشغيلية والهندسية والأمنية للنظام:
+
+### 1. الأهداف التشغيلية وإدارة المخزون (Inventory & Operational Goals)
+* **تطبيق قاعدة FEFO بدقة:** ضمان صرف التشغيلات المرتبة حسب أقرب تاريخ انتهاء صلاحية لتقليل الهدر الدوائي وتحسين دوران المخزون.
+* **التحكم في الكميات والصلاحية:** التحقق من توفر الكمية (`StockQuantity > 0`) واستبعاد التشغيلات الفارغة أو منتهية الصلاحية أثناء الصرف.
+* **تنظيم دورة المبيعات والمشتريات والفواتير:** ربط عمليات الشراء والتوريد بالبيع وإصدار الفواتير وتحديث أرصدة المخزون ومتابعة النواقص.
+
+### 2. الأهداف التقنية والمعمارية (Technical & Architectural Goals)
+* **بناء معمارية .NET منظمة:** فصل طبقة العرض (`Views` / `Razor Pages`) عن منطق الأعمال (`Controllers` و `PharmacyInventoryService`) وطبقة الهوية (`ASP.NET Core Identity`) وطبقة الوصول للبيانات (`Entity Framework Core` و `SQL Server`).
+* **توحيد تخصيص صفحات Identity:** تخصيص صفحات `Areas/Identity/Pages/Account/Manage` يدوياً لتعمل بنفس تصميم **VitaCare** بدلاً من الاعتماد على القالب الافتراضي.
+
+### 3. الأهداف الأمنية وتجربة المستخدم (Security & UX Goals)
+* **تأمين عمليات إدارة الحساب:** اشتراط إدخال **كلمة المرور الحالية** والتحقق منها قبل السماح بتحديث البريد الإلكتروني، ودعم إدارة الملف الشخصي، تغيير كلمة المرور، المصادقة الثنائية (`2FA`)، والبيانات الشخصية.
+* **دعم كامل لـ RTL / LTR و Dark / Light Mode:** توفير تجربة استخدام مرنة تدعم العربية والإنجليزية والوضعين النهاري والليلي عبر صفحات النظام.
 
 ---
 
 <a id="architecture"></a>
 ## 🏗️ البنية المعمارية للنظام (System Architecture)
 
-يعتمد المشروع على معمارية ويب متعددة الطبقات باستخدام **ASP.NET Core MVC** و **Razor Pages** مع **Entity Framework Core**:
+يعتمد **VitaCare** على بنية طبقية واضحة في **ASP.NET Core MVC** و **Razor Pages** مع **Entity Framework Core** و **SQL Server**، بحيث تكون كل طبقة مسؤولة عن دور محدد:
 
 ```text
-+-------------------------------------------------------------------+
-|                   Presentation Layer (UI)                       |
-|  ASP.NET Core MVC Views & Razor Pages (_Layout.cshtml, pharma-card) |
-|   Manual Identity/Manage Overrides (Index, Email, Password, 2FA,   |
-|                     PersonalData) + RTL/LTR & Dark/Light          |
-+---------------------------------+---------------------------------+
-                                  |
-                                  v
-+-------------------------------------------------------------------+
-|              Application & Business Logic Layer                   |
-|        Controllers & PharmacyInventoryService (FEFO & Stock)      |
-+-----------------+---------------------------------+---------------+
-                  |                                 |
-                  v                                 v
-+---------------------------------+ +-------------------------------+
-|     Security & Identity Layer   | | Data Access & Persistence     |
-|     ASP.NET Core Identity       | | Entity Framework Core &       |
-| (UserManager, SignInManager,    | | SQL Server                    |
-|  Password & 2FA Management)     | |                               |
-+---------------------------------+ +-------------------------------+
-
-```
-
----
-
-## 🗄️ نموذج قاعدة البيانات (Database Design & ERD)
-
-تعتمد قاعدة البيانات العلائقية على **SQL Server** عبر **Entity Framework Core** وتضم الكيانات الرئيسية التالية:
-
-* **Identity / Users:** إدارة المستخدمين، بيانات المصادقة، البريد الإلكتروني، رقم الهاتف، تفعيل المصادقة الثنائية (`TwoFactorEnabled`)، وإعدادات الأمان.
-* **Medicines:** بيانات الأدوية الأساسية في الكتالوج وحالة توفرها.
-* **Batches:** بيانات التشغيلات، تواريخ الانتهاء، والكميات المتاحة (`StockQuantity`) وفق قواعد الصرف (`StockQuantity > 0` و **FEFO**).
-* **Purchases & Sales / Invoices:** تسجيل حركات التوريد والمشتريات، عمليات البيع وإصدار الفواتير، وتحديث أرصدة التشغيلات.
-
----
-
-## 🔄 سير العمل والعمليات الأساسية (Core Workflows & FEFO Logic)
-
-1. **إدارة الكتالوج والتشغيلات:** إضافة الأدوية وتسجيل تشغيلاتها وتواريخ صلاحيتها وكمياتها.
-2. **صرف المخزون بنظام FEFO:** عند صرف الأدوية أو إتمام عمليات البيع، يتم إعطاء الأولوية للتشغيلة الأقرب لانتهاء الصلاحية (`First-Expired, First-Out`) مع التحقق من توفر كمية صالحة (`StockQuantity > 0`) واستبعاد التشغيلات المنتهية أو الفارغة.
-3. **المشتريات والمبيعات والفواتير:** تحديث أرصدة المخزون والتشغيلات تلقائياً مع تسجيل الفواتير ومتابعة النواقص.
-4. **إدارة الحساب:** تحديث بيانات المستخدم والتحكم في إعدادات الأمان من مكان موحد بنفس تصميم النظام.
-
----
-
-## 💎 أهم مميزات النظام (Key Features)
-
-* **نظام صرف FEFO:** ترتيب وتصريف التشغيلات حسب أقرب تاريخ انتهاء صلاحية لتقليل الهدر.
-* **مراقبة المخزون والنواقص:** متابعة الأرصدة والكميات وتنبيهات النقص والصلاحية.
-* **المبيعات والمشتريات والفواتير:** إدارة دورة البيع والشراء والفواتير بشكل منظم.
-* **دعم ثنائي اللغة والاتجاه (`RTL / LTR`):** تبديل فوري بين العربية والإنجليزية مع ضبط اتجاه الصفحة.
-* **الوضع الليلي والنهاري (`Dark / Light Mode`):** تناسق كامل للألوان والتباين في مختلف الصفحات.
-
----
-
-## 🔐 إدارة الحسابات والأمان (Identity & Account Management)
-
-تم تخصيص صفحات إدارة الحساب في المسار `Areas/Identity/Pages/Account/Manage` لتعمل بنفس هوية **VitaCare** وتخطيط `_Layout.cshtml` دون الرجوع إلى القالب الافتراضي:
-
-* **الملف الشخصي (`Index.cshtml`):** عرض بيانات المستخدم وتحديث رقم الهاتف عبر `UserManager.SetPhoneNumberAsync` وتحديث الجلسة عبر `SignInManager.RefreshSignInAsync`.
-* **البريد الإلكتروني (`Email.cshtml`):** عرض البريد الحالي وتحديثه مع اشتراط إدخال **كلمة المرور الحالية** والتحقق منها عبر `UserManager.CheckPasswordAsync` قبل تغيير البريد واسم المستخدم.
-* **كلمة المرور (`ChangePassword.cshtml`):** تغيير كلمة المرور الحالية بأخرى جديدة عبر `UserManager.ChangePasswordAsync` بعد التحقق من التطابق.
-* **المصادقة الثنائية (`TwoFactorAuthentication.cshtml`):** تفعيل أو تعطيل `TwoFactorEnabled` للمستخدم الحالي.
-* **البيانات الشخصية (`PersonalData.cshtml`):** تحميل بيانات الحساب بصيغة `JSON` أو حذف الحساب نهائياً مع تسجيل الخروج.
-
----
-
-## 🛠️ التقنيات والأدوات المستخدمة (Technology Stack)
-
-* **Backend & Framework:** `C#`, `.NET`, `ASP.NET Core MVC`, `Razor Pages / Views`, `ASP.NET Core Identity`
-* **Database & ORM:** `Entity Framework Core`, `SQL Server`
-* **Frontend & UI/UX:** `HTML5`, `CSS3`, `JavaScript`, `Bootstrap`, `VitaCare Design System` (`#0d9488` Teal & `#0284c7` Sky)
-* **Development & Collaboration:** `Visual Studio`, `Git & GitHub`
-
----
-
-## 🚀 خطوات تشغيل المشروع (Getting Started & Setup)
-
-### المتطلبات الأساسية (Prerequisites)
-
-* `.NET SDK` متوافق مع إصدار المشروع
-* `SQL Server` (أو SQL Server Express / LocalDB)
-* `Visual Studio` أو محرر يدعم مشاريع ASP.NET Core
-
-### خطوات التجهيز والتشغيل
-
-1. **استنساخ المشروع من GitHub:**
-
-```bash
-git clone [YOUR_GITHUB_REPOSITORY_URL]
-cd [YOUR_PROJECT_FOLDER]
-
-```
-
-2. **إعداد سلسلة الاتصال بقاعدة البيانات (`ConnectionStrings`):**
-
-* راجع ملف `appsettings.json` أو `appsettings.Development.json` واضبط `DefaultConnection` لتشير إلى خادم `SQL Server` الخاص بك.
-
-3. **تطبيق الـ Migrations وإنشاء قاعدة البيانات:**
-
-```bash
-dotnet ef database update
-
-```
-
-4. **تشغيل التطبيق:**
-
-```bash
-dotnet run
-
-```
-
-أو شغّل المشروع مباشرة من **Visual Studio** باستخدام `IIS Express` أو `Kestrel`.
-
----
-
-## 📸 لقطات وصور من المشروع (Screenshots & UI Showcase)
-
-> **تعليمات الإدراج:** ارفع صور الشاشات داخل مجلد في الريبو (مثل `docs/screenshots/`) ثم استبدل المسارات أدناه بالأسماء الفعلية للصور.
-
-* **لوحة التحكم الرئيسية (`Dashboard`):** `![Dashboard](docs/screenshots/dashboard.png)`
-* **الأدوية والتشغيلات وصرف FEFO (`Medicines & FEFO Batches`):** `![Medicines and Batches](docs/screenshots/batches-fefo.png)`
-* **المبيعات والفواتير (`Sales & Invoices`):** `![Sales and Invoices](docs/screenshots/sales-invoices.png)`
-* **إدارة الحساب والأمان (`Account Manage - Profile / Email / Password / 2FA / Personal Data`):** `![Account Management](docs/screenshots/account-manage.png)`
-* **التبديل بين العربية/الإنجليزية والوضع الليلي/النهاري (`RTL/LTR & Dark/Light Mode`):** `![Themes and Localization](docs/screenshots/themes-rtl-ltr.png)`
-
----
-
-## ⚠️ التحديات التي واجهتنا وكيفية حلها (Challenges & Solutions)
-
-* **رجوع صفحات `Identity/Account/Manage` للتصميم الافتراضي:** تم حل المشكلة بإنشاء `Overrides` يدوية لصفحات `Index` و`Email` و`ChangePassword` و`TwoFactorAuthentication` و`PersonalData` داخل `Areas/Identity/Pages/Account/Manage` وربطها بـ `~/Views/Shared/_Layout.cshtml` وتفعيل Tag Helpers في `_ViewImports.cshtml`.
-* **تأمين تحديث البريد الإلكتروني:** تم إضافة التحقق من كلمة المرور الحالية (`CheckPasswordAsync`) قبل السماح بتحديث البريد الإلكتروني واسم المستخدم.
-* **تطبيق منطق التشغيلات والصلاحية بدقة:** تم تنظيم صرف التشغيلات وفق **FEFO** مع مراعاة الكميات المتاحة (`StockQuantity > 0`) واستبعاد التشغيلات منتهية الصلاحية أو الفارغة.
-
----
-
-## 🧠 الأفكار والتطويرات المستقبلية (Future Enhancements)
-
-* تطوير تطبيق هاتف محمول مكمل للنظام (`Mobile Application`).
-* إضافة نماذج ذكاء اصطناعي للتنبؤ بالطلب ونسب الاستهلاك واقتراح أوامر الشراء الذكية (`AI Demand Forecasting`).
-* توسيع التقارير التحليلية ودعم إدارة الفروع المتعددة (`Multi-Branch Scalability`).
-
----
-
-## 👥 فريق العمل وروابط التسليم (Team Members & Deliverables Links)
-
-### أعضاء الفريق والمشرف
-
-* **المشروع:** VitaCare — Smart Pharmacy Management System
-* **المبادرة / التراك:** DEPI — Full Stack .NET Track | ITC
-* **المشرف الأكاديمي / المشرف:** `[Supervisor Name]`
-* **أعضاء الفريق:**
-
-1. `[Member 1 Name]` — `[Role]`
-2. `[Member 2 Name]` — `[Role]`
-3. `[Member 3 Name]` — `[Role]`
-4. `[Member 4 Name]` — `[Role]`
-5. `[Member 5 Name]` — `[Role]`
-
-### روابط التسليم المطلوبة
-
-* **مستودع الكود (`GitHub Repository`):** `[GitHub Repo URL]`
-* **الفيديو التعريفي (3 دقائق - MP4 1080p):** `[Video Link - Google Drive / YouTube]`
-* **الإنفوجرافيك (16:9):** `[Infographic Link - Google Drive]`
-* **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[Presentation Link]`
-* **كتيب المشروع (`Project Booklet PDF`):** `[PDF Booklet Link]`
-
-```[cite: 13]
-
-تحب نبدأ بعد كده في **كتيب الـ PDF (الفصول السبعة)** ولا **أسئلة المناقشة المتوقعة**؟
-
-```
++-------------------------------------------------------------------------+
+|                        Presentation Layer (UI)                          |
+|  ASP.NET Core MVC Views & Razor Pages                                   |
+|  - Views/Shared/_Layout.cshtml (VitaCare Design, RTL/LTR, Dark/Light)   |
+|  - Areas/Identity/Pages/Account/Manage/ (Manual Overrides: Index,       |
+|    Email, ChangePassword, TwoFactorAuthentication, PersonalData)        |
++------------------------------------+------------------------------------+
+                                     |
+                                     v
++-------------------------------------------------------------------------+
+|                  Application & Business Logic Layer                     |
+|  - Controllers (إدارة طلبات الأدوية، التشغيلات، المشتريات، المبيعات)   |
+|  - PharmacyInventoryService (تطبيق منطق صرف FEFO وقواعد المخزون)       |
++------------------+----------------------------------+-------------------+
+                   |                                  |
+                   v                                  v
++----------------------------------+ +------------------------------------+
+|     Security & Identity Layer    | |    Data Access & Persistence       |
+|     ASP.NET Core Identity        | |    Entity Framework Core &         |
+|  - UserManager & SignInManager   | |    SQL Server                      |
+|  - Password Check, 2FA & Account | |  - Relational Entities &           |
+|    Management Operations         | |    Database Migrations             |
++----------------------------------+ +------------------------------------+
