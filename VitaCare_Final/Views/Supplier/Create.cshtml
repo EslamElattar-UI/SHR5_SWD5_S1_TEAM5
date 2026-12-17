@@ -1,0 +1,97 @@
+﻿@model Smart_Pharmacy_Management_System.Models.Supplier
+@using System.Globalization
+
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    var isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    ViewData["Title"] = isAr ? "إضافة مورد" : "Add Supplier";
+}
+
+<style>
+    .sup-form-card {
+        border-radius: 14px;
+    }
+
+    .sup-ltr-input {
+        direction: ltr;
+        text-align: left;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-0">@(isAr ? "إضافة مورد جديد" : "Add Supplier")</h3>
+            <small class="text-muted">
+                @(isAr ? "تسجيل بيانات مورد جديد ووسائل التواصل" : "Create a new supplier record")
+            </small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi @(isAr ? "bi-arrow-right" : "bi-arrow-left")"></i>
+            <span>@(isAr ? "العودة للقائمة" : "Back to List")</span>
+        </a>
+    </div>
+
+    <div class="card shadow-sm sup-form-card">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-semibold">
+                            @(isAr ? "اسم المورد" : "Supplier Name")
+                        </label>
+                        <input asp-for="Name" class="form-control sup-ltr-input" placeholder="e.g. Delta Pharma" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label fw-semibold">
+                            @(isAr ? "رقم الهاتف" : "Phone")
+                        </label>
+                        <input asp-for="Phone" class="form-control sup-ltr-input" placeholder="e.g. 01000000001" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-semibold">
+                            @(isAr ? "البريد الإلكتروني" : "Email")
+                        </label>
+                        <input asp-for="Email" type="email" class="form-control sup-ltr-input" placeholder="e.g. orders@deltapharma.eg" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Address" class="form-label fw-semibold">
+                            @(isAr ? "العنوان" : "Address")
+                        </label>
+                        <input asp-for="Address" class="form-control sup-ltr-input" placeholder="e.g. 10th of Ramadan City" />
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-secondary">@(isAr ? "إلغاء" : "Cancel")</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        <span>@(isAr ? "حفظ المورد" : "Save Supplier")</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

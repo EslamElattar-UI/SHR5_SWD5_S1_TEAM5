@@ -1,0 +1,120 @@
+﻿@model IEnumerable<Smart_Pharmacy_Management_System.Models.Supplier>
+
+@{
+    var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
+    var isAr = lang == "ar";
+    ViewData["Title"] = isAr ? "الموردون" : "Suppliers";
+    var index = 1;
+}
+
+<style>
+    .sup-table th,
+    .sup-table td {
+        vertical-align: middle;
+        padding: 0.72rem 0.75rem;
+    }
+
+    .sup-nowrap {
+        white-space: nowrap;
+    }
+
+    .sup-col-ltr {
+        direction: ltr;
+        text-align: left !important;
+    }
+
+    .sup-col-center {
+        text-align: center !important;
+    }
+
+    .sup-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        white-space: nowrap;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-0">@(isAr ? "الموردون" : "Suppliers")</h3>
+            <small class="text-muted">
+                @(isAr ? "إدارة موردي الأدوية وبيانات التواصل" : "Manage pharmaceutical suppliers and contact details")
+            </small>
+        </div>
+        <a asp-action="Create" class="btn btn-primary sup-nowrap">
+            <i class="bi bi-plus-lg"></i>
+            <span>@(isAr ? "إضافة مورد" : "Add Supplier")</span>
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover sup-table mb-0">
+                    <thead class="table-light">
+                        <tr class="sup-nowrap">
+                            <th class="sup-col-center" style="width: 55px;">#</th>
+                            <th class="sup-col-ltr">@(isAr ? "اسم المورد" : "Name")</th>
+                            <th class="sup-col-ltr">@(isAr ? "رقم الهاتف" : "Phone")</th>
+                            <th class="sup-col-ltr">@(isAr ? "البريد الإلكتروني" : "Email")</th>
+                            <th class="sup-col-ltr">@(isAr ? "العنوان" : "Address")</th>
+                            <th class="@(isAr ? "text-start" : "text-end")" style="width: 150px;">@(isAr ? "الإجراءات" : "Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="sup-col-center fw-semibold">@index</td>
+                                    <td class="sup-col-ltr fw-semibold sup-nowrap">@item.Name</td>
+                                    <td class="sup-col-ltr sup-nowrap">@(string.IsNullOrWhiteSpace(item.Phone) ? "-" : item.Phone)</td>
+                                    <td class="sup-col-ltr sup-nowrap">@(string.IsNullOrWhiteSpace(item.Email) ? "-" : item.Email)</td>
+                                    <td class="sup-col-ltr">@(string.IsNullOrWhiteSpace(item.Address) ? "-" : item.Address)</td>
+                                    <td class="@(isAr ? "text-start" : "text-end")">
+                                        <div class="sup-actions">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                                @(isAr ? "تعديل" : "Edit")
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">
+                                                @(isAr ? "حذف" : "Delete")
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    @(isAr ? "لا يوجد موردون مسجلون حالياً." : "No suppliers found.")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

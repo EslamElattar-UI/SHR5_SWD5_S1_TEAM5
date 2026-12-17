@@ -1,0 +1,166 @@
+﻿@model IEnumerable<Smart_Pharmacy_Management_System.Models.MedicineBatch>
+
+@{
+    var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
+    var isAr = lang == "ar";
+    var today = DateTime.Today;
+    var expiryThreshold = today.AddDays(30);
+    var selectedMed = ViewBag.SelectedMedicine as Smart_Pharmacy_Management_System.Models.Medicine;
+    var unitLabel = isAr ? "وحدة" : "units";
+    var currencyLabel = isAr ? "ج.م" : "EGP";
+    ViewData["Title"] = isAr ? "التشغيلات (Batches)" : "Medicine Batches";
+}
+
+<style>
+    .inv-card {
+        border-radius: 16px;
+    }
+
+    .inv-table {
+        font-size: 0.88rem;
+        margin-bottom: 0;
+    }
+
+        .inv-table th,
+        .inv-table td {
+            vertical-align: middle;
+            padding: 0.7rem 0.65rem;
+        }
+
+    .inv-nowrap {
+        white-space: nowrap;
+    }
+
+    .inv-ltr {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+
+    .inv-col-center {
+        text-align: center !important;
+    }
+
+    .inv-expiry-badge {
+        font-weight: 700;
+        border-radius: 6px;
+        padding: 0.18rem 0.48rem;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .inv-expiry-expired {
+        color: #dc3545 !important;
+        background-color: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.25);
+    }
+
+    .inv-expiry-soon {
+        color: #d97706 !important;
+        background-color: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .inv-expiry-safe {
+        color: #16a34a !important;
+        background-color: rgba(22, 163, 74, 0.1);
+        border: 1px solid rgba(22, 163, 74, 0.25);
+    }
+</style>
+
+<div class="container mt-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">
+                @(isAr ? "التشغيلات (Batches)" : "Batches")
+                @if (selectedMed != null)
+                {
+                    <span class="text-primary fs-5"> - <span class="inv-ltr">@selectedMed.Name</span></span>
+                }
+            </h3>
+            <small class="text-muted">
+                @(isAr ? "متابعة دفعات الأدوية والتكلفة والموردين وتواريخ الصلاحية وفق نظام FEFO" : "Track medicine batches, costs, suppliers, and FEFO expiry order")
+            </small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary inv-nowrap">
+                <i class="bi bi-boxes me-1"></i>
+                <span>@(isAr ? "نظرة عامة على المخزون" : "Inventory Overview")</span>
+            </a>
+            <a asp-action="CreateBatch" asp-route-medicineId="@(selectedMed?.Id)" class="btn btn-primary inv-nowrap">
+                <i class="bi bi-plus-lg me-1"></i>
+                <span>@(isAr ? "إضافة تشغيلة" : "Add Batch")</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="card pharma-card inv-card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover inv-table">
+                    <thead class="table-light">
+                        <tr class="inv-nowrap">
+                            <th>@(isAr ? "اسم الدواء" : "Medicine")</th>
+                            <th>@(isAr ? "رقم التشغيلة" : "Batch Number")</th>
+                            <th>@(isAr ? "المورد" : "Supplier")</th>
+                            <th class="inv-col-center">@(isAr ? "الكمية" : "Quantity")</th>
+                            <th>@(isAr ? "سعر التكلفة" : "Unit Cost")</th>
+                            <th>@(isAr ? "تاريخ الانتهاء" : "Expiry Date")</th>
+                            <th class="@(isAr ? "text-start" : "text-end")">@(isAr ? "الإجراءات" : "Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var batch in Model)
+                            {
+                                var isExpired = batch.ExpiryDate.Date < today;
+                                var isExpiringSoon = !isExpired && batch.ExpiryDate.Date <= expiryThreshold;
+                                var expiryClass = isExpired ? "inv-expiry-expired" : (isExpiringSoon ? "inv-expiry-soon" : "inv-expiry-safe");
+                                var supplierName = batch.Supplier?.Name ?? batch.Medicine?.Supplier?.Name ?? "-";
+
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <span class="inv-ltr">@(batch.Medicine?.Name ?? "-")</span>
+                                    </td>
+                                    <td class="inv-nowrap">
+                                        <span class="inv-ltr font-monospace">@batch.BatchNumber</span>
+                                    </td>
+                                    <td>
+                                        <span class="inv-ltr">@supplierName</span>
+                                    </td>
+                                    <td class="inv-col-center inv-nowrap">
+                                        <span class="badge @(batch.Quantity <= 0 ? "bg-danger" : "bg-success")">
+                                            <span class="inv-ltr">@batch.Quantity</span> @unitLabel
+                                        </span>
+                                    </td>
+                                    <td class="inv-nowrap fw-semibold">
+                                        <span class="inv-ltr">@batch.UnitCost.ToString("0.00")</span> @currencyLabel
+                                    </td>
+                                    <td class="inv-nowrap">
+                                        <span class="inv-expiry-badge @expiryClass">
+                                            <span class="inv-ltr">@batch.ExpiryDate.ToString("yyyy-MM-dd")</span>
+                                        </span>
+                                    </td>
+                                    <td class="@(isAr ? "text-start" : "text-end") inv-nowrap">
+                                        <a asp-action="EditBatch" asp-route-id="@batch.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil-square me-1"></i>@(isAr ? "تعديل" : "Edit")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    @(isAr ? "لا توجد تشغيلات مسجلة حالياً." : "No batches found.")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

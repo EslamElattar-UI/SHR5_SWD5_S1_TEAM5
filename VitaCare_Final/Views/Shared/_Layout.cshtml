@@ -1,0 +1,503 @@
+﻿@using Smart_Pharmacy_Management_System.Services
+@inject LanguageService LangService
+@{
+    var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
+    var dir = lang == "ar" ? "rtl" : "ltr";
+    var brandTitle = lang == "ar" ? "فيتا كير" : "VitaCare";
+    var brandSub = lang == "ar" ? "نظام إدارة الصيدليات الذكي" : "Smart Pharmacy Suite";
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    bool isHomeActive = currentController.Equals("Home", StringComparison.OrdinalIgnoreCase)
+                        && !currentAction.Equals("Privacy", StringComparison.OrdinalIgnoreCase);
+
+    bool isMedicinesActive = currentController.Equals("Medicines", StringComparison.OrdinalIgnoreCase)
+                            || currentController.Equals("Categories", StringComparison.OrdinalIgnoreCase)
+                            || currentController.Equals("Suppliers", StringComparison.OrdinalIgnoreCase);
+
+    bool isInventoryActive = currentController.Equals("Inventory", StringComparison.OrdinalIgnoreCase);
+
+    bool isCommerceActive = currentController.Equals("Purchases", StringComparison.OrdinalIgnoreCase)
+                            || currentController.Equals("Pos", StringComparison.OrdinalIgnoreCase)
+                            || currentController.Equals("Sales", StringComparison.OrdinalIgnoreCase);
+
+    bool isPrivacyActive = currentController.Equals("Home", StringComparison.OrdinalIgnoreCase)
+                           && currentAction.Equals("Privacy", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="@lang" dir="@dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var savedTheme = localStorage.getItem("pharmaTheme") || "light";
+            document.documentElement.setAttribute("data-pharma-theme", savedTheme);
+            document.documentElement.setAttribute("data-bs-theme", savedTheme);
+        })();
+    </script>
+    <title>@ViewData["Title"] - @brandTitle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        .pharma-navbar {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            width: 100%;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            background-color: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+            padding-top: 0.62rem;
+            padding-bottom: 0.62rem;
+        }
+
+        [data-pharma-theme="dark"] .pharma-navbar {
+            background-color: rgba(15, 23, 42, 0.95);
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .pharma-body {
+            padding-top: 78px;
+        }
+
+        .pharma-brand {
+            white-space: nowrap;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .pharma-logo-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+            color: #ffffff;
+            font-size: 1.38rem;
+            box-shadow: 0 7px 16px rgba(13, 148, 136, 0.28);
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 1.24rem;
+            line-height: 1.15;
+            letter-spacing: -0.015em;
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            font-weight: 500;
+            opacity: 0.76;
+            line-height: 1.2;
+        }
+
+        .pharma-nav-link {
+            white-space: nowrap;
+            font-weight: 600;
+            font-size: 1.02rem;
+            border-radius: 11px;
+            padding: 0.54rem 0.88rem !important;
+            transition: all 0.18s ease;
+        }
+
+            .pharma-nav-link:hover,
+            .pharma-nav-link:focus,
+            .pharma-nav-link.show {
+                background-color: rgba(13, 148, 136, 0.11);
+                color: #0d9488 !important;
+            }
+
+            .pharma-nav-link.pharma-nav-active {
+                background: linear-gradient(135deg, rgba(13, 148, 136, 0.18), rgba(2, 132, 199, 0.14)) !important;
+                color: #0f766e !important;
+                font-weight: 700 !important;
+                box-shadow: inset 0 -2px 0 #0d9488;
+            }
+
+        [data-pharma-theme="dark"] .pharma-nav-link.pharma-nav-active {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.25), rgba(56, 189, 248, 0.18)) !important;
+            color: #5eead4 !important;
+            box-shadow: inset 0 -2px 0 #2dd4bf;
+        }
+
+        .pharma-navbar .dropdown-menu {
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: 14px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+            padding: 0.45rem;
+            min-width: 220px;
+        }
+
+        [data-pharma-theme="dark"] .pharma-navbar .dropdown-menu {
+            border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .pharma-navbar .dropdown-item {
+            border-radius: 9px;
+            padding: 0.52rem 0.78rem;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+            .pharma-navbar .dropdown-item:hover,
+            .pharma-navbar .dropdown-item.active {
+                background-color: rgba(13, 148, 136, 0.14);
+                color: #0f766e;
+                font-weight: 600;
+            }
+
+        [data-pharma-theme="dark"] .pharma-navbar .dropdown-item:hover,
+        [data-pharma-theme="dark"] .pharma-navbar .dropdown-item.active {
+            background-color: rgba(20, 184, 166, 0.2);
+            color: #5eead4;
+        }
+
+        .pharma-actions {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .pharma-switch-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            height: 38px;
+            padding: 0 0.75rem;
+            border-radius: 10px;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            background: transparent;
+            font-size: 0.84rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.18s ease;
+        }
+
+        [data-pharma-theme="dark"] .pharma-switch-btn {
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        .pharma-switch-btn:hover {
+            border-color: #0d9488;
+            background-color: rgba(13, 148, 136, 0.08);
+        }
+
+        .pharma-theme-icon-btn {
+            width: 38px;
+            padding: 0;
+        }
+
+        .pharma-actions .nav-link,
+        .pharma-actions .btn-link {
+            white-space: nowrap;
+            font-size: 0.86rem;
+            padding: 0.35rem 0.55rem !important;
+            text-decoration: none;
+        }
+
+        .pharma-user-pill {
+            max-width: 170px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* تنسيق موحد لكل رسائل النجاح في المشروع */
+        .alert.alert-success {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-radius: 12px;
+            border: 1px solid rgba(25, 135, 84, 0.25);
+            box-shadow: 0 6px 18px rgba(25, 135, 84, 0.08);
+            font-weight: 600;
+        }
+
+            .alert.alert-success .vc-auto-check-icon {
+                font-size: 1.25rem;
+                color: #198754;
+                line-height: 1;
+                flex-shrink: 0;
+            }
+
+        [data-pharma-theme="dark"] .alert.alert-success,
+        [data-bs-theme="dark"] .alert.alert-success {
+            background-color: rgba(25, 135, 84, 0.16);
+            color: #75b798;
+            border-color: rgba(117, 183, 152, 0.3);
+        }
+    </style>
+</head>
+<body class="pharma-body d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg pharma-navbar">
+            <div class="container-fluid px-lg-4">
+                <a class="navbar-brand pharma-brand d-flex align-items-center gap-2 me-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="pharma-logo-badge">
+                        <i class="bi bi-capsule-pill"></i>
+                    </span>
+                    <div>
+                        <span class="brand-title d-block">@brandTitle</span>
+                        <span class="brand-sub d-block">@brandSub</span>
+                    </div>
+                </a>
+
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainPharmaNav"
+                        aria-controls="mainPharmaNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainPharmaNav">
+                    <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-1 my-2 my-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link pharma-nav-link @(isHomeActive ? "pharma-nav-active" : "")" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-grid-1x2 me-1"></i>
+                                <span>@LangService.Get("NavDashboard", lang)</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link pharma-nav-link dropdown-toggle @(isMedicinesActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-capsule me-1"></i>
+                                <span>@(lang == "ar" ? "الأدوية" : "Medicines")</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Medicines", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Medicines" asp-action="Index">@(lang == "ar" ? "قائمة الأدوية" : "All Medicines")</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Medicines", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Medicines" asp-action="Create">@(lang == "ar" ? "إضافة دواء" : "Add Medicine")</a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Categories", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Categories" asp-action="Index">@(lang == "ar" ? "التصنيفات" : "Categories")</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Suppliers", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Suppliers" asp-action="Index">@(lang == "ar" ? "الموردون" : "Suppliers")</a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link pharma-nav-link dropdown-toggle @(isInventoryActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-boxes me-1"></i>
+                                <span>@LangService.Get("NavInventory", lang)</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item @(isInventoryActive && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Inventory" asp-action="Index">@(lang == "ar" ? "نظرة عامة على المخزون" : "Inventory Overview")</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(isInventoryActive && currentAction.Equals("LowStock", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Inventory" asp-action="LowStock">@(lang == "ar" ? "تنبيهات النواقص" : "Low Stock Alerts")</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(isInventoryActive && currentAction.Equals("ExpiryAlerts", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Inventory" asp-action="ExpiryAlerts">@(lang == "ar" ? "قرب انتهاء الصلاحية" : "Expiry Alerts")</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(isInventoryActive && (currentAction.Equals("Batches", StringComparison.OrdinalIgnoreCase) || currentAction.Equals("CreateBatch", StringComparison.OrdinalIgnoreCase) || currentAction.Equals("EditBatch", StringComparison.OrdinalIgnoreCase)) ? "active" : "")"
+                                       asp-controller="Inventory" asp-action="Batches">@(lang == "ar" ? "التشغيلات (Batches)" : "Batches")</a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link pharma-nav-link dropdown-toggle @(isCommerceActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-cart-check me-1"></i>
+                                <span>@(lang == "ar" ? "المشتريات والمبيعات" : "Purchases & POS")</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Purchases", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Purchases" asp-action="Index">@(lang == "ar" ? "فواتير المشتريات" : "Purchase Invoices")</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Purchases", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Purchases" asp-action="Create">@(lang == "ar" ? "فاتورة شراء جديدة" : "New Purchase")</a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Sales", StringComparison.OrdinalIgnoreCase) && !currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Sales" asp-action="Index">@(lang == "ar" ? "فواتير المبيعات" : "Sales Invoices")</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Pos", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Pos" asp-action="Index">@(lang == "ar" ? "نقطة البيع (POS)" : "POS")</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(currentController.Equals("Sales", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                       asp-controller="Sales" asp-action="Create">@(lang == "ar" ? "بيع بالـ FEFO" : "FEFO Sale")</a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link pharma-nav-link @(isPrivacyActive ? "pharma-nav-active" : "")" asp-area="" asp-controller="Home" asp-action="Privacy">
+                                <i class="bi bi-file-lock2 me-1"></i>
+                                <span>@LangService.Get("NavPrivacy", lang)</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="pharma-actions d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                        <button type="button" id="themeToggleBtn" class="pharma-switch-btn pharma-theme-icon-btn"
+                                title="@(lang == "ar" ? "تبديل الوضع الليلي / النهاري" : "Toggle Light / Dark Mode")"
+                                aria-label="Toggle Theme">
+                            <i id="themeToggleIcon" class="bi bi-moon-stars-fill"></i>
+                        </button>
+
+                        <form asp-controller="Home" asp-action="SetLanguage" method="post" class="m-0">
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                            @if (lang == "ar")
+                            {
+                                <button type="submit" name="culture" value="en" class="pharma-switch-btn" title="Switch to English">
+                                    <i class="bi bi-translate"></i>
+                                    <span>EN</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" name="culture" value="ar" class="pharma-switch-btn" title="التبديل إلى العربية">
+                                    <i class="bi bi-translate"></i>
+                                    <span>عربي</span>
+                                </button>
+                            }
+                        </form>
+
+                        <div class="d-flex align-items-center">
+                            <partial name="_LoginPartial" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="flex-grow-1 pb-5">
+        @RenderBody()
+    </main>
+
+    <footer class="pharma-footer mt-auto">
+        <div class="container py-4">
+            <div class="row align-items-center gy-3">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-heart-pulse-fill text-teal"></i>
+                        <span class="fw-semibold">
+                            @(lang == "ar" ? "نظام فيتا كير الذكي لإدارة الصيدليات" : "VitaCare Smart Pharmacy Management System")
+                        </span>
+                    </div>
+                    <p class="text-muted small mb-0 mt-1">
+                        @(lang == "ar"
+                            ? "دقة في متابعة المخزون الطبي، أمان في صرف الأدوية، وتشغيل متكامل للصيدلية."
+                            : "Clinical inventory precision, safe dispensing workflows, and real-time pharmacy operations.")
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end small text-muted">
+                    <span>&copy; 2026 @brandTitle</span> &middot;
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-teal fw-medium">
+                        @LangService.Get("NavPrivacy", lang)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const btn = document.getElementById("themeToggleBtn");
+            const icon = document.getElementById("themeToggleIcon");
+            const isAr = (document.documentElement.lang || "").toLowerCase().startsWith("ar");
+
+            function syncNavbarOffset() {
+                const nav = document.querySelector(".pharma-navbar");
+                if (!nav) return;
+                document.body.style.paddingTop = (nav.offsetHeight + 8) + "px";
+            }
+
+            function enhanceSuccessAlerts() {
+                document.querySelectorAll(".alert.alert-success").forEach(alertEl => {
+                    if (alertEl.dataset.vcEnhanced === "1") return;
+                    alertEl.dataset.vcEnhanced = "1";
+
+                    if (!alertEl.querySelector(".bi-check-circle-fill, .vc-auto-check-icon")) {
+                        const iconEl = document.createElement("i");
+                        iconEl.className = "bi bi-check-circle-fill vc-auto-check-icon";
+                        iconEl.setAttribute("aria-hidden", "true");
+                        alertEl.prepend(iconEl);
+                    }
+
+                    alertEl.setAttribute("dir", isAr ? "rtl" : "ltr");
+                });
+            }
+
+            syncNavbarOffset();
+            enhanceSuccessAlerts();
+
+            if (typeof MutationObserver !== "undefined" && document.body) {
+                const vcObserver = new MutationObserver(() => {
+                    enhanceSuccessAlerts();
+                    syncNavbarOffset();
+                });
+                vcObserver.observe(document.body, { childList: true, subtree: true });
+            }
+
+            window.addEventListener("resize", syncNavbarOffset);
+            document.addEventListener("DOMContentLoaded", enhanceSuccessAlerts);
+
+            const collapseEl = document.getElementById("mainPharmaNav");
+            if (collapseEl) {
+                collapseEl.addEventListener("shown.bs.collapse", syncNavbarOffset);
+                collapseEl.addEventListener("hidden.bs.collapse", syncNavbarOffset);
+            }
+
+            if (!btn || !icon) return;
+
+            function applyTheme(theme) {
+                document.documentElement.setAttribute("data-pharma-theme", theme);
+                document.documentElement.setAttribute("data-bs-theme", theme);
+                localStorage.setItem("pharmaTheme", theme);
+                if (theme === "dark") {
+                    icon.className = "bi bi-sun-fill text-warning";
+                } else {
+                    icon.className = "bi bi-moon-stars-fill";
+                }
+            }
+
+            const currentTheme = localStorage.getItem("pharmaTheme") || "light";
+            applyTheme(currentTheme);
+
+            btn.addEventListener("click", function () {
+                const nextTheme = document.documentElement.getAttribute("data-pharma-theme") === "dark" ? "light" : "dark";
+                applyTheme(nextTheme);
+            });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
