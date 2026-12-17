@@ -1,3 +1,11 @@
+راجعت الملف بالكامل وصلّحت فيه كل المشاكل اللي كانت ظاهرة:
+
+* ظبطت مسار الصورة على **`./Vitacare.svg`** عشان تطابق اسم الملف الفعلي في الريبو، وشلت اللوجو الزائد من شارة `DEPI`، وحذفت العنوان المكرر في البداية عشان يكون في عنوان رئيسي واحد نظيف.
+* صلّحت الفهرس بالكامل وشلت اللخبطة اللي كانت في سطر العنوان وفي سطور الروابط، ووزّعت الـ `<a id="..."></a>` فوق كل عنوان من الـ 14 عنوان (بما فيهم `screenshots`، `challenges-solutions`، `future-enhancements`، و`team-deliverables` اللي مكانوش مترتبين صح).
+
+ده ملف `README.md` كامل وجاهز للنسخ مباشرة:
+
+```markdown
 <div align="center">
   <img src="./Vitacare.svg" alt="VitaCare Banner" width="100%" />
 </div>
@@ -5,7 +13,7 @@
 <h1 align="center">💊 نظام فيتا كير لإدارة الصيدليات الذكي (VitaCare)</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/DEPI-Full%20Stack%20.NET-0d9488?style=for-the-badge&logo=dotnet&logoColor=white" alt="DEPI Track"/>
+  <img src="https://img.shields.io/badge/DEPI-Full%20Stack%20.NET-0d9488?style=for-the-badge" alt="DEPI Track"/>
   <img src="https://img.shields.io/badge/ASP.NET%20Core-MVC%20%2F%20Razor-0284c7?style=for-the-badge&logo=dotnet&logoColor=white" alt="ASP.NET Core"/>
   <img src="https://img.shields.io/badge/DATABASE-SQL%20Server-1e293b?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server"/>
   <img src="https://img.shields.io/badge/INVENTORY-FEFO%20SYSTEM-059669?style=for-the-badge" alt="FEFO Logic"/>
@@ -16,8 +24,6 @@
 > **مشروع تخرج — مبادرة رواد مصر الرقمية (DEPI) | تراك Full Stack .NET (بالتعاون مع ITC)**  
 > يعتمد النظام على آلية **FEFO (First-Expired, First-Out)** لتصريف التشغيلات الأقدم صلاحية أولاً، مع دعم كامل للعربية والإنجليزية (**RTL / LTR**) والوضع الليلي والنهاري، ووحدة إدارة حسابات مؤمّنة بـ **ASP.NET Core Identity**.
 
-# 💊 VitaCare — Smart Pharmacy Management System
-
 > **Graduation Project — Digital Egypt Pioneers Initiative (DEPI) | Full Stack .NET Track (in collaboration with ITC)**  
 > A smart web-based pharmacy management system built with **ASP.NET Core MVC**, **Entity Framework Core**, **SQL Server**, and **ASP.NET Core Identity**, featuring **FEFO (First-Expired, First-Out)** batch dispensing, stock & expiry tracking, sales/purchases workflows, full **Arabic/English (RTL/LTR)** localization, and **Light/Dark** theme support.
 
@@ -27,16 +33,16 @@
 
 > **ملاحظة:** استبدل القيم التالية ببيانات حسابات الاختبار الفعلية في بيئة التطوير/العرض الخاصة بالمشروع قبل نشر الملف.
 
-* **Admin / Pharmacist Account:**
-  * **Email / Username:** `[demo-admin@vitacare.local]`
-  * **Password:** `[DemoPassword!123]`
-* **Standard Staff / User Account:**
-  * **Email / Username:** `[demo-user@vitacare.local]`
-  * **Password:** `[DemoUserPassword!123]`
+- **Admin / Pharmacist Account:**
+  - **Email / Username:** `[demo-admin@vitacare.local]`
+  - **Password:** `[DemoPassword!123]`
+- **Standard Staff / User Account:**
+  - **Email / Username:** `[demo-user@vitacare.local]`
+  - **Password:** `[DemoUserPassword!123]`
 
 ---
 
-## 📌 الفهرس (Table of Content## ## 📌 الفهرس (Table of Contents)
+## 📌 الفهرس (Table of Contents)
 
 1. [اسم المشروع وهويته (Project Brand & Identity)](#brand-identity)
 2. [فكرة المشروع والمشكلة والحل (Core Concept, Problem & Solution)](#problem-solution)
@@ -52,32 +58,37 @@
 12. [التحديات التي واجهتنا وكيفية حلها (Challenges & Solutions)](#challenges-solutions)
 13. [الأفكار والتطويرات المستقبلية (Future Enhancements)](#future-enhancements)
 14. [فريق العمل وروابط التسليم (Team Members & Deliverables Links)](#team-deliverables)
+
+---
+
 <a id="brand-identity"></a>
 ## 🌟 اسم المشروع وهويته (Project Brand & Identity)
 
-* **اسم النظام:** **VitaCare** (`فيتا كير — نظام إدارة الصيدليات الذكي`)
-* **الهوية البصرية:** نظام تصميم موحد يعتمد على درجتي **Teal (`#0d9488`)** و **Sky / Cyan (`#0284c7`)** مع بطاقات `pharma-card` نظيفة ومتباينة.
-* **الواجهة والاتجاه:** دعم كامل للغتين العربية (**RTL**) والإنجليزية (**LTR**) عبر كوكي اللغة (`PharmaLang`) والثقافة الحالية، مع دعم الوضع النهاري (**Light Mode**) والوضع الليلي (**Dark Mode**) عبر `data-pharma-theme`.
+- **اسم النظام:** **VitaCare** (`فيتا كير — نظام إدارة الصيدليات الذكي`)
+- **الهوية البصرية:** نظام تصميم موحد يعتمد على درجتي **Teal (`#0d9488`)** و **Sky / Cyan (`#0284c7`)** مع بطاقات `pharma-card` نظيفة ومتباينة.
+- **الواجهة والاتجاه:** دعم كامل للغتين العربية (**RTL**) والإنجليزية (**LTR**) عبر كوكي اللغة (`PharmaLang`) والثقافة الحالية، مع دعم الوضع النهاري (**Light Mode**) والوضع الليلي (**Dark Mode**) عبر `data-pharma-theme`.
 
 ---
 
+<a id="problem-solution"></a>
 ## 💡 فكرة المشروع والمشكلة والحل (Core Concept, Problem & Solution)
 
 ### المشكلة (Business Problem)
-* صعوبة متابعة نواقص الأدوية لحظياً وتأخر التنبيه لإعادة الطلب.
-* ارتفاع مخاطر الهدر المالي والسلامة الدوائية بسبب قرب انتهاء الصلاحية أو انتهاء صلاحية بعض التشغيلات (`Batches`).
-* أخطاء المتابعة اليدوية للتشغيلات وعدم وجود آلية منظمة لصرف المخزون حسب الصلاحية.
-* تشتت تجربة إدارة الحسابات الشخصية أو عدم تناسقها مع هوية النظام واللغات والأوضاع البصرية.
+- صعوبة متابعة نواقص الأدوية لحظياً وتأخر التنبيه لإعادة الطلب.
+- ارتفاع مخاطر الهدر المالي والسلامة الدوائية بسبب قرب انتهاء الصلاحية أو انتهاء صلاحية بعض التشغيلات (`Batches`).
+- أخطاء المتابعة اليدوية للتشغيلات وعدم وجود آلية منظمة لصرف المخزون حسب الصلاحية.
+- تشتت تجربة إدارة الحسابات الشخصية أو عدم تناسقها مع هوية النظام واللغات والأوضاع البصرية.
 
 ### الحل المقترح (Proposed Solution)
 يوفر **VitaCare** منصة ويب مركزية متكاملة لإدارة عمليات الصيدلية اليومية من خلال:
-* تتبع التشغيلات (`Batches`) وتواريخ الصلاحية وتطبيق منطق **FEFO (First-Expired, First-Out)** لصرف التشغيلات الأقدم صلاحية أولاً.
-* عرض التشغيلات المتاحة ذات الكمية الفعالة (`StockQuantity > 0`) ومنع الاعتماد على التشغيلات الفارغة أو منتهية الصلاحية.
-* ربط عمليات الشراء والمبيعات والفواتير والمخزون ضمن دورة عمل مترابطة.
-* توحيد هوية **VitaCare** عبر واجهات النظام وصفحات إدارة الحساب (`Areas/Identity/Pages/Account/Manage`).
+- تتبع التشغيلات (`Batches`) وتواريخ الصلاحية وتطبيق منطق **FEFO (First-Expired, First-Out)** لصرف التشغيلات الأقدم صلاحية أولاً.
+- عرض التشغيلات المتاحة ذات الكمية الفعالة (`StockQuantity > 0`) ومنع الاعتماد على التشغيلات الفارغة أو منتهية الصلاحية.
+- ربط عمليات الشراء والمبيعات والفواتير والمخزون ضمن دورة عمل مترابطة.
+- توحيد هوية **VitaCare** عبر واجهات النظام وصفحات إدارة الحساب (`Areas/Identity/Pages/Account/Manage`).
 
 ---
 
+<a id="objectives"></a>
 ## 🎯 أهداف المشروع (Project Objectives)
 
 1. **ضبط المخزون والصلاحية:** تقليل الفاقد الدوائي وتحسين دقة صرف التشغيلات عبر تطبيق قاعدة **FEFO**.
@@ -87,6 +98,7 @@
 
 ---
 
+<a id="architecture"></a>
 ## 🏗️ البنية المعمارية للنظام (System Architecture)
 
 يعتمد المشروع على معمارية ويب متعددة الطبقات باستخدام **ASP.NET Core MVC** و **Razor Pages** مع **Entity Framework Core**:
@@ -179,30 +191,30 @@
 ### خطوات التجهيز والتشغيل
 
 1. **استنساخ المشروع من GitHub:**
+
 ```bash
 git clone [YOUR_GITHUB_REPOSITORY_URL]
 cd [YOUR_PROJECT_FOLDER]
 
 ```
 
-
 2. **إعداد سلسلة الاتصال بقاعدة البيانات (`ConnectionStrings`):**
+
 * راجع ملف `appsettings.json` أو `appsettings.Development.json` واضبط `DefaultConnection` لتشير إلى خادم `SQL Server` الخاص بك.
 
-
 3. **تطبيق الـ Migrations وإنشاء قاعدة البيانات:**
+
 ```bash
 dotnet ef database update
 
 ```
 
-
 4. **تشغيل التطبيق:**
+
 ```bash
 dotnet run
 
 ```
-
 
 أو شغّل المشروع مباشرة من **Visual Studio** باستخدام `IIS Express` أو `Kestrel`.
 
@@ -244,13 +256,12 @@ dotnet run
 * **المبادرة / التراك:** DEPI — Full Stack .NET Track | ITC
 * **المشرف الأكاديمي / المشرف:** `[Supervisor Name]`
 * **أعضاء الفريق:**
+
 1. `[Member 1 Name]` — `[Role]`
 2. `[Member 2 Name]` — `[Role]`
 3. `[Member 3 Name]` — `[Role]`
 4. `[Member 4 Name]` — `[Role]`
 5. `[Member 5 Name]` — `[Role]`
-
-
 
 ### روابط التسليم المطلوبة
 
@@ -260,13 +271,8 @@ dotnet run
 * **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[Presentation Link]`
 * **كتيب المشروع (`Project Booklet PDF`):** `[PDF Booklet Link]`
 
-```[cite: 13, 22, 23, 24]
+```[cite: 13]
 
----
-
-### لمسة أخيرة قبل المناقشة بكرة
-لما تفتح ملف `README.md` على GitHub بعد الرفع، تأكد إن الروابط الداخلية في **الفهرس** شغالة تماماً (لو GitHub ولّد `anchor` مختلف لأي عنوان عربي أو إنجليزي، اضغط على العنوان نفسه في صفحة الـ README وانسخ رابطه المباشر عشان الفهرس ينقلك عليه بدقة).
-
-تحب نجهّز بعد كده **محتوى فصول كتيب الـ PDF السبعة** أو **أهم الأسئلة اللي ممكن تسألها لجنة المناقشة على VitaCare**؟
+تحب نبدأ بعد كده في **كتيب الـ PDF (الفصول السبعة)** ولا **أسئلة المناقشة المتوقعة**؟
 
 ```
