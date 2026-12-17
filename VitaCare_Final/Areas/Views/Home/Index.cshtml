@@ -1,0 +1,466 @@
+﻿@using Smart_Pharmacy_Management_System.Services
+@model IEnumerable<Smart_Pharmacy_Management_System.Models.Medicine>
+@{
+    string lang = ViewBag.Lang ?? "en";
+    var tr = ViewBag.LangService as LanguageService;
+
+    ViewData["Title"] = lang == "ar" ? "لوحة تحكم الصيدلية" : "Pharmacy Overview";
+    int totalMedicines = ViewBag.TotalMedicines ?? 0;
+    int totalCategories = ViewBag.TotalCategories ?? 0;
+    int totalSuppliers = ViewBag.TotalSuppliers ?? 0;
+    int totalSales = ViewBag.TotalSales ?? 0;
+    int lowStockCount = ViewBag.LowStockCount ?? 0;
+    int expiringSoonCount = ViewBag.ExpiringSoonCount ?? 0;
+    int rxMedicinesCount = ViewBag.RxMedicinesCount ?? 0;
+    int otcMedicinesCount = ViewBag.OtcMedicinesCount ?? 0;
+    string currentSearch = ViewBag.CurrentSearch ?? "";
+    string currentFilter = ViewBag.CurrentFilter ?? "all";
+    int? currentLimit = ViewBag.CurrentLimit;
+
+    string unitLabel = lang == "ar" ? "وحدة" : "units";
+    string currencyLabel = lang == "ar" ? "ج.م" : "EGP";
+    string medCountLabel = lang == "ar" ? "دواء" : "items";
+    var today = DateTime.Today;
+    var expiryThreshold = today.AddDays(30);
+}
+
+<style>
+    .home-table {
+        table-layout: auto;
+    }
+
+        .home-table th,
+        .home-table td {
+            vertical-align: middle !important;
+            padding-top: 0.72rem !important;
+            padding-bottom: 0.72rem !important;
+        }
+
+        .home-table .col-num,
+        .home-table .col-date,
+        .home-table .col-badge {
+            white-space: nowrap;
+        }
+
+    .home-ltr-inline {
+        direction: ltr;
+        display: inline-block;
+    }
+</style>
+
+<div class="container pt-4">
+    <!-- بانر ترحيبي طبي -->
+    <section class="pharma-hero mb-4">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-8">
+                <div class="pharma-pill mb-3">
+                    <i class="bi bi-shield-plus"></i>
+                    <span>@tr?.Get("HeroBadge", lang)</span>
+                </div>
+                <h1 class="display-6 fw-bold mb-2">
+                    @tr?.Get("HeroTitle", lang)
+                </h1>
+                <p class="lead mb-4 text-white-50" style="max-width: 640px;">
+                    @tr?.Get("HeroDesc", lang)
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="btn btn-pharma-light">
+                            <i class="bi bi-person-check-fill me-1"></i>
+                            @(lang == "ar" ? "مرحباً:" : "Welcome:") <span class="home-ltr-inline">@User.Identity.Name</span>
+                        </span>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-pharma-light">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>
+                            @(lang == "ar" ? "تسجيل دخول الصيدلي" : "Pharmacist Sign In")
+                        </a>
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-pharma-outline-light">
+                            <i class="bi bi-person-plus me-1"></i>
+                            @(lang == "ar" ? "إنشاء حساب جديد" : "Create Account")
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="fw-semibold">@(lang == "ar" ? "ملخص السلامة الدوائية" : "Clinical Guardrails")</span>
+                        <i class="bi bi-activity fs-5"></i>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10 small">
+                        <span>@tr?.Get("RxRequired", lang)</span>
+                        <span class="fw-bold">@rxMedicinesCount @medCountLabel</span>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom border-white border-opacity-10 small">
+                        <span>@tr?.Get("Otc", lang)</span>
+                        <span class="fw-bold">@otcMedicinesCount @medCountLabel</span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 small">
+                        <span>@(lang == "ar" ? "حد التنبيه للنواقص" : "Low Stock Threshold")</span>
+                        <span class="fw-bold">&le; 10 @unitLabel</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- كروت الإحصائيات الرئيسية -->
+    <section class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="pharma-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small d-block">@tr?.Get("TotalMedicines", lang)</span>
+                        <h3 class="fw-bold mb-0 mt-1">@totalMedicines</h3>
+                    </div>
+                    <span class="stat-icon icon-teal"><i class="bi bi-capsule"></i></span>
+                </div>
+                <div class="mt-3 small text-muted">
+                    @(lang == "ar" ? "موزعة على" : "Across") <strong>@totalCategories</strong> @(lang == "ar" ? "تصنيفات طبية" : "categories")
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="pharma-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small d-block">@tr?.Get("LowStock", lang)</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-warning">@lowStockCount</h3>
+                    </div>
+                    <span class="stat-icon icon-amber"><i class="bi bi-exclamation-triangle"></i></span>
+                </div>
+                <div class="mt-3 small text-muted">
+                    @(lang == "ar" ? "أدوية رصيدها 10 وحدات أو أقل" : "Items with stock 10 or less")
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="pharma-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small d-block">@tr?.Get("ExpiringSoon", lang)</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-danger">@expiringSoonCount</h3>
+                    </div>
+                    <span class="stat-icon icon-rose"><i class="bi bi-calendar2-x"></i></span>
+                </div>
+                <div class="mt-3 small text-muted">
+                    @(lang == "ar" ? "تنتهي خلال 30 يوماً" : "Expiring within 30 days")
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="pharma-card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small d-block">@tr?.Get("Invoices", lang)</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-primary">@totalSales</h3>
+                    </div>
+                    <span class="stat-icon icon-blue"><i class="bi bi-receipt-cutoff"></i></span>
+                </div>
+                <div class="mt-3 small text-muted">
+                    @(lang == "ar" ? "من" : "From") <strong>@totalSuppliers</strong> @(lang == "ar" ? "موردين" : "suppliers")
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- جدول الأدوية والفلترة والبحث -->
+    <section id="workflow" class="pharma-card p-4 mb-4">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1">@tr?.Get("TableTitle", lang)</h5>
+                <small class="text-muted">
+                    @(lang == "ar" ? "عرض أبرز 25 دواءً مرتبة أبجدياً ثم حسب الصلاحية — ابحث بالاسم أو المادة الفعالة أو فلتر حسب الحالة" : "Showing up to 25 medicines sorted alphabetically then by expiry — search by name or active ingredient")
+                </small>
+            </div>
+
+            <form id="watchlistFilterForm" method="get" asp-action="Index" class="d-flex flex-wrap gap-2">
+                @if (currentLimit.HasValue)
+                {
+                    <input type="hidden" name="limit" value="@currentLimit.Value" />
+                }
+                <input type="text" id="watchlistSearchInput" name="search" value="@currentSearch" class="form-control form-control-sm"
+                       style="min-width: 220px;" placeholder="@tr?.Get("SearchPlaceholder", lang)" />
+                <select id="watchlistFilterSelect" name="filter" class="form-select form-select-sm" style="width: auto;">
+                    <option value="all" selected="@(currentFilter == "all")">@(lang == "ar" ? "كل الأدوية" : "All Medicines")</option>
+                    <option value="low" selected="@(currentFilter == "low")">@(lang == "ar" ? "نواقص الرصيد (≤ 10)" : "Low Stock (≤ 10)")</option>
+                    <option value="expiring" selected="@(currentFilter == "expiring")">@(lang == "ar" ? "قريبة الانتهاء (30 يوم)" : "Expiring Soon (30d)")</option>
+                    <option value="rx" selected="@(currentFilter == "rx")">@tr?.Get("RxRequired", lang)</option>
+                    <option value="otc" selected="@(currentFilter == "otc")">@tr?.Get("Otc", lang)</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-success px-3">
+                    <i class="bi bi-search me-1"></i> @tr?.Get("Apply", lang)
+                </button>
+                <a id="watchlistResetBtn" asp-action="Index"
+                   class="btn btn-sm btn-outline-secondary @((!string.IsNullOrWhiteSpace(currentSearch) || currentFilter != "all") ? "" : "d-none")">
+                    @tr?.Get("Reset", lang)
+                </a>
+            </form>
+        </div>
+
+        <div id="watchlistTableContainer" class="table-responsive @((Model != null && Model.Any()) ? "" : "d-none")">
+            <table class="table table-hover home-table align-middle mb-0">
+                <thead class="table-light small text-muted">
+                    <tr>
+                        <th>@tr?.Get("Medicine", lang)</th>
+                        <th>@tr?.Get("Ingredient", lang)</th>
+                        <th>@tr?.Get("Category", lang)</th>
+                        <th class="col-num">@tr?.Get("Stock", lang)</th>
+                        <th class="col-num">@tr?.Get("Price", lang)</th>
+                        <th class="col-date">@tr?.Get("Expiry", lang)</th>
+                        <th class="col-badge">@tr?.Get("Rx", lang)</th>
+                    </tr>
+                </thead>
+                <tbody id="watchlistTableBody">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            bool isLow = item.StockQuantity <= 10;
+                            bool isExpired = item.ExpiryDate.Date < today;
+                            bool isExpiring = !isExpired && item.ExpiryDate.Date <= expiryThreshold;
+                            string expiryClass = isExpired
+                                ? "text-danger fw-bold"
+                                : (isExpiring ? "text-warning-emphasis fw-semibold" : "text-success fw-semibold");
+
+                            <tr>
+                                <td class="fw-semibold">@item.Name</td>
+                                <td class="small text-muted">@item.ActiveIngredient</td>
+                                <td class="small">@(item.Category?.Name ?? "-")</td>
+                                <td class="col-num">
+                                    <span class="badge @(isLow ? "bg-warning-subtle text-warning-emphasis" : "bg-success-subtle text-success-emphasis")">
+                                        @item.StockQuantity @unitLabel
+                                    </span>
+                                </td>
+                                <td class="small fw-semibold col-num">
+                                    <span class="home-ltr-inline">@item.Price.ToString("0.00")</span> @currencyLabel
+                                </td>
+                                <td class="small col-date @expiryClass">
+                                    <span class="home-ltr-inline">@item.ExpiryDate.ToString("yyyy-MM-dd")</span>
+                                </td>
+                                <td class="col-badge">
+                                    @if (item.RequiresPrescription)
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger">@tr?.Get("RxRequired", lang)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info-subtle text-info-emphasis">@tr?.Get("Otc", lang)</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div id="watchlistEmptyBox" class="pharma-alert-box p-3 small @((Model != null && Model.Any()) ? "d-none" : "")">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            @(lang == "ar" ? "لا توجد أدوية مطابقة لمعايير البحث أو الفلترة الحالية." : "No medicines match the current search or filter criteria.")
+        </div>
+    </section>
+
+    <!-- ركائز النظام الطبي -->
+    <section id="compliance" class="row g-3">
+        <div class="col-md-4">
+            <div class="pharma-card p-3 h-100">
+                <div class="fw-bold text-teal mb-1">
+                    <i class="bi bi-search-heart me-1"></i>
+                    @(lang == "ar" ? "البحث بالمادة الفعالة والبدائل" : "Active Ingredient & Alternatives")
+                </div>
+                <p class="small text-muted mb-0">
+                    @(lang == "ar" ? "إيجاد البدائل الدوائية بسرعة بناءً على المادة الفعالة عند نقص صنف تجاري معين." : "Find therapeutic equivalents quickly by active ingredient when a brand is out of stock.")
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="pharma-card p-3 h-100">
+                <div class="fw-bold text-teal mb-1">
+                    <i class="bi bi-file-medical me-1"></i>
+                    @(lang == "ar" ? "ضبط صرف الأدوية والروشتات" : "Prescription (Rx) Accountability")
+                </div>
+                <p class="small text-muted mb-0">
+                    @(lang == "ar" ? "تمييز الأدوية الخاضعة للروشتة الطبية (Rx) عن أدوية الصرف المباشر (OTC) بدقة." : "Distinguish prescription-required drugs (Rx) from over-the-counter items (OTC).")
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="pharma-card p-3 h-100">
+                <div class="fw-bold text-teal mb-1">
+                    <i class="bi bi-person-badge me-1"></i>
+                    @(lang == "ar" ? "صلاحيات الأدوار (Admin / Pharmacist)" : "Role-Based Access (Admin / Pharmacist)")
+                </div>
+                <p class="small text-muted mb-0">
+                    @(lang == "ar" ? "فصل إدارة الكتالوج والموردين عن عمليات البيع اليومية ومتابعة المخزون." : "Separate catalog and supplier governance from daily dispensing and stock checks.")
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("watchlistFilterForm");
+            const searchInput = document.getElementById("watchlistSearchInput");
+            const filterSelect = document.getElementById("watchlistFilterSelect");
+            const resetBtn = document.getElementById("watchlistResetBtn");
+            const tableContainer = document.getElementById("watchlistTableContainer");
+            const tableBody = document.getElementById("watchlistTableBody");
+            const emptyBox = document.getElementById("watchlistEmptyBox");
+            const limitInput = form ? form.querySelector('input[name="limit"]') : null;
+
+            if (!form || !tableBody) return;
+
+            const unitText = "@Html.Raw(unitLabel)";
+            const currencyText = "@Html.Raw(currencyLabel)";
+            let debounceTimer = null;
+            let activeController = null;
+
+            function escapeHtml(val) {
+                return String(val ?? "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function syncResetVisibility() {
+                if (!resetBtn) return;
+                const hasSearch = searchInput && searchInput.value.trim().length > 0;
+                const hasFilter = filterSelect && filterSelect.value && filterSelect.value !== "all";
+                resetBtn.classList.toggle("d-none", !(hasSearch || hasFilter));
+            }
+
+            function renderWatchlist(items) {
+                const list = Array.isArray(items) ? items : [];
+                if (list.length === 0) {
+                    tableBody.innerHTML = "";
+                    if (tableContainer) tableContainer.classList.add("d-none");
+                    if (emptyBox) emptyBox.classList.remove("d-none");
+                    return;
+                }
+
+                if (emptyBox) emptyBox.classList.add("d-none");
+                if (tableContainer) tableContainer.classList.remove("d-none");
+
+                tableBody.innerHTML = list.map(item => {
+                    const stockBadgeClass = item.isLow
+                        ? "bg-warning-subtle text-warning-emphasis"
+                        : "bg-success-subtle text-success-emphasis";
+
+                    const expiryClass = item.isExpired
+                        ? "text-danger fw-bold"
+                        : (item.isExpiring ? "text-warning-emphasis fw-semibold" : "text-success fw-semibold");
+
+                    const rxBadgeClass = item.requiresPrescription
+                        ? "bg-danger-subtle text-danger"
+                        : "bg-info-subtle text-info-emphasis";
+
+                    return `
+                                <tr>
+                                    <td class="fw-semibold">${escapeHtml(item.name)}</td>
+                                    <td class="small text-muted">${escapeHtml(item.activeIngredient)}</td>
+                                    <td class="small">${escapeHtml(item.category)}</td>
+                                    <td class="col-num">
+                                        <span class="badge ${stockBadgeClass}">${escapeHtml(item.stock)} ${escapeHtml(unitText)}</span>
+                                    </td>
+                                    <td class="small fw-semibold col-num">
+                                        <span class="home-ltr-inline">${escapeHtml(item.priceFormatted)}</span> ${escapeHtml(currencyText)}
+                                    </td>
+                                    <td class="small col-date ${expiryClass}">
+                                        <span class="home-ltr-inline">${escapeHtml(item.expiryFormatted)}</span>
+                                    </td>
+                                    <td class="col-badge">
+                                        <span class="badge ${rxBadgeClass}">${escapeHtml(item.rxText)}</span>
+                                    </td>
+                                </tr>
+                            `;
+                }).join("");
+            }
+
+            async function refreshWatchlist(updateUrl = true) {
+                syncResetVisibility();
+
+                const searchVal = searchInput ? searchInput.value.trim() : "";
+                const filterVal = filterSelect ? filterSelect.value : "all";
+                const limitVal = limitInput ? limitInput.value : "";
+                const savedScrollY = window.scrollY || window.pageYOffset || 0;
+
+                const params = new URLSearchParams();
+                if (searchVal) params.set("search", searchVal);
+                if (filterVal && filterVal !== "all") params.set("filter", filterVal);
+                if (limitVal) params.set("limit", limitVal);
+
+                const qs = params.toString();
+
+                if (updateUrl) {
+                    const nextUrl = window.location.pathname + (qs ? "?" + qs : "");
+                    window.history.replaceState(null, "", nextUrl);
+                }
+
+                if (activeController) {
+                    activeController.abort();
+                }
+                activeController = new AbortController();
+
+                try {
+                    const response = await fetch(`/Home/WatchlistRows${qs ? "?" + qs : ""}`, {
+                        headers: { "X-Requested-With": "XMLHttpRequest" },
+                        signal: activeController.signal
+                    });
+
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    renderWatchlist(data);
+
+                    requestAnimationFrame(() => {
+                        window.scrollTo({ top: savedScrollY, left: 0, behavior: "instant" });
+                    });
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                }
+            }
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                clearTimeout(debounceTimer);
+                refreshWatchlist(true);
+            });
+
+            if (filterSelect) {
+                filterSelect.addEventListener("change", function () {
+                    clearTimeout(debounceTimer);
+                    refreshWatchlist(true);
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener("input", function () {
+                    syncResetVisibility();
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => refreshWatchlist(true), 220);
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    clearTimeout(debounceTimer);
+                    if (searchInput) searchInput.value = "";
+                    if (filterSelect) filterSelect.value = "all";
+                    refreshWatchlist(true);
+                });
+            }
+        })();
+    </script>
+}

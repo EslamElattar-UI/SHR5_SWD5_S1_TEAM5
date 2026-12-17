@@ -1,0 +1,205 @@
+﻿@using System.Collections
+@using System.Globalization
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    var isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    var todayStr = DateTime.Today.ToString("yyyy-MM-dd");
+    ViewData["Title"] = isAr ? "فاتورة بيع جديدة (FEFO)" : "New Sale Invoice (FEFO)";
+
+    var priceDict = ViewBag.MedicinePrices as IDictionary<string, string> ?? new Dictionary<string, string>();
+    var expiryDict = ViewBag.MedicineExpiries as IDictionary<string, string> ?? new Dictionary<string, string>();
+
+    var items = new List<(string Value, string Text, string Price, string Expiry)>();
+    if (ViewBag.Medicines is IEnumerable<SelectListItem> selectItems)
+    {
+        foreach (var opt in selectItems)
+        {
+            if (string.IsNullOrWhiteSpace(opt.Value)) continue;
+            priceDict.TryGetValue(opt.Value, out var p);
+            expiryDict.TryGetValue(opt.Value, out var e);
+            items.Add((opt.Value, opt.Text, string.IsNullOrWhiteSpace(p) ? "0.00" : p, e ?? string.Empty));
+        }
+    }
+}
+
+<style>
+    .sale-card {
+        border-radius: 14px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .sale-ltr {
+        direction: ltr;
+        text-align: left;
+    }
+
+    .sale-center {
+        text-align: center;
+    }
+
+    .sale-box {
+        background-color: rgba(13, 148, 136, 0.08);
+        border: 1px solid rgba(13, 148, 136, 0.25);
+        border-radius: 12px;
+        padding: 0.85rem 1.2rem;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-1 fw-bold">@(isAr ? "فاتورة بيع جديدة (FEFO)" : "New Sale Invoice (FEFO)")</h3>
+            <small class="text-muted">
+                @(isAr ? "صرف الأدوية تلقائياً من التشغيلات الأقرب انتهاءً للصلاحية (First-Expired, First-Out)" : "Automatically dispense from earliest-expiring batches first")
+            </small>
+        </div>
+
+        <a asp-controller="Pos" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi @(isAr ? "bi-arrow-right" : "bi-arrow-left") me-1"></i>
+            <span>@(isAr ? "العودة لنقطة البيع" : "Back to POS")</span>
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm sale-card">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger mb-3"></div>
+                }
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="customerName" class="form-label fw-semibold">
+                            @(isAr ? "اسم العميل (اختياري)" : "Customer Name (Optional)")
+                        </label>
+                        <input type="text" id="customerName" name="customerName" class="form-control sale-ltr" placeholder="e.g. Walk-in Customer" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="saleDate" class="form-label fw-semibold">
+                            @(isAr ? "تاريخ البيع" : "Sale Date")
+                        </label>
+                        <input type="date" id="saleDate" name="saleDate" value="@todayStr" class="form-control sale-ltr" />
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-end mb-3">
+                    <div class="col-md-5">
+                        <label for="medicineId" class="form-label fw-semibold">
+                            @(isAr ? "الدواء" : "Medicine")
+                        </label>
+                        <select id="medicineId" name="medicineId" class="form-select sale-ltr" required>
+                            <option value="" data-price="0.00" data-expiry="">@(isAr ? "-- اختر الدواء --" : "-- Select Medicine --")</option>
+                            @foreach (var m in items)
+                            {
+                                var expSuffix = !string.IsNullOrWhiteSpace(m.Expiry) ? $" ({m.Expiry})" : string.Empty;
+                                <option value="@m.Value" data-price="@m.Price" data-expiry="@m.Expiry">@m.Text@expSuffix</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="quantity" class="form-label fw-semibold">
+                            @(isAr ? "الكمية" : "Quantity")
+                        </label>
+                        <input type="number" id="quantity" name="quantity" min="1" value="1" class="form-control sale-ltr" required />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="unitPriceView" class="form-label fw-semibold">
+                            @(isAr ? "السعر" : "Unit Price")
+                        </label>
+                        <input type="text" id="unitPriceView" readonly value="0.00" class="form-control sale-ltr bg-light fw-semibold" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="subtotalView" class="form-label fw-semibold">
+                            @(isAr ? "الإجمالي" : "Subtotal")
+                        </label>
+                        <input type="text" id="subtotalView" readonly value="0.00" class="form-control sale-ltr bg-light fw-bold text-primary" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4 d-flex align-items-center pt-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hasPrescription" name="hasPrescription" value="true" />
+                            <input type="hidden" name="hasPrescription" value="false" />
+                            <label class="form-check-label fw-semibold" for="hasPrescription">
+                                @(isAr ? "مرفق روشتة طبية" : "Has Prescription")
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="prescriptionNotes" class="form-label fw-semibold">
+                            @(isAr ? "ملاحظات الروشتة (اختياري)" : "Prescription Notes (Optional)")
+                        </label>
+                        <input type="text" id="prescriptionNotes" name="prescriptionNotes" class="form-control sale-ltr" placeholder="Doctor / clinic notes..." />
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="sale-box">
+                        <span class="text-muted fw-semibold me-2">@(isAr ? "الإجمالي المستحق:" : "Total Due:")</span>
+                        <span id="totalDueBadge" class="fw-bold fs-4 text-primary sale-ltr">0.00</span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a asp-controller="Pos" asp-action="Index" class="btn btn-secondary">
+                            @(isAr ? "إلغاء" : "Cancel")
+                        </a>
+                        <button type="submit" class="btn btn-success px-4">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            <span>@(isAr ? "إتمام البيع (FEFO)" : "Complete Sale (FEFO)")</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const medSelect = document.getElementById("medicineId");
+            const qtyInput = document.getElementById("quantity");
+            const priceView = document.getElementById("unitPriceView");
+            const subView = document.getElementById("subtotalView");
+            const totalBadge = document.getElementById("totalDueBadge");
+            if (!medSelect || !qtyInput) return;
+
+            function updatePricing() {
+                const opt = medSelect.options[medSelect.selectedIndex];
+                const price = parseFloat(opt?.getAttribute("data-price") || "0") || 0;
+                const qty = parseInt(qtyInput.value || "0", 10) || 0;
+                const total = price * (qty > 0 ? qty : 0);
+
+                if (priceView) priceView.value = price.toFixed(2);
+                if (subView) subView.value = total.toFixed(2);
+                if (totalBadge) totalBadge.textContent = total.toFixed(2);
+            }
+
+            medSelect.addEventListener("change", updatePricing);
+            qtyInput.addEventListener("input", updatePricing);
+            updatePricing();
+        })();
+    </script>
+}

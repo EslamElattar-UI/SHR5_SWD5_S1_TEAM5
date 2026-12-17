@@ -1,0 +1,225 @@
+﻿@model IEnumerable<Smart_Pharmacy_Management_System.Models.PurchaseInvoice>
+@using System.Collections
+@using System.Globalization
+
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    var isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    ViewData["Title"] = isAr ? "فواتير المشتريات" : "Purchase Invoices";
+
+    var itemCountsDict = ViewBag.ItemCounts as IDictionary<int, int>;
+    var computedTotalsDict = ViewBag.ComputedTotals as IDictionary<int, decimal>;
+
+    string GetPropStr(object? obj, params string[] names)
+    {
+        if (obj == null) return string.Empty;
+        var t = obj.GetType();
+        foreach (var n in names)
+        {
+            var val = t.GetProperty(n)?.GetValue(obj)?.ToString();
+            if (!string.IsNullOrWhiteSpace(val)) return val.Trim();
+        }
+        return string.Empty;
+    }
+
+    DateTime? GetPropDt(object? obj, params string[] names)
+    {
+        if (obj == null) return null;
+        var t = obj.GetType();
+        foreach (var n in names)
+        {
+            var val = t.GetProperty(n)?.GetValue(obj);
+            if (val is DateTime dt) return dt;
+            if (val != null && DateTime.TryParse(val.ToString(), out var parsed)) return parsed;
+        }
+        return null;
+    }
+
+    decimal GetPropDec(object? obj, params string[] names)
+    {
+        if (obj == null) return 0m;
+        var t = obj.GetType();
+        foreach (var n in names)
+        {
+            var val = t.GetProperty(n)?.GetValue(obj);
+            if (val != null && decimal.TryParse(val.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+                return d;
+        }
+        return 0m;
+    }
+}
+
+<style>
+    .pur-page-wrap {
+        max-width: 1240px;
+    }
+
+    .pur-card {
+        border-radius: 14px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .pur-table th,
+    .pur-table td {
+        vertical-align: middle;
+        padding: 0.78rem 0.7rem;
+    }
+
+    .pur-ltr {
+        direction: ltr;
+        text-align: left !important;
+        unicode-bidi: isolate;
+    }
+
+    .pur-center {
+        text-align: center !important;
+    }
+
+    .pur-nowrap {
+        white-space: nowrap;
+    }
+
+    .pur-count-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 26px;
+        padding: 0 0.55rem;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        background-color: rgba(2, 132, 199, 0.14);
+        color: #0369a1;
+        border: 1px solid rgba(2, 132, 199, 0.25);
+    }
+
+    [data-bs-theme="dark"] .pur-count-pill {
+        background-color: rgba(56, 189, 248, 0.18);
+        color: #7dd3fc;
+        border-color: rgba(125, 211, 252, 0.3);
+    }
+</style>
+
+<div class="container pur-page-wrap mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-1 fw-bold">@(isAr ? "فواتير المشتريات" : "Purchase Invoices")</h3>
+            <small class="text-muted">
+                @(isAr ? "متابعة فواتير التوريد، الموردين، وإجمالي التكلفة" : "Track incoming supplier invoices, batch counts, and total cost")
+            </small>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary pur-nowrap px-3">
+            <i class="bi bi-plus-lg me-1"></i>
+            <span>@(isAr ? "فاتورة شراء جديدة" : "New Purchase")</span>
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        var rawMsg = TempData["SuccessMessage"]?.ToString() ?? "";
+        var msgText = isAr && rawMsg.Contains("Purchase invoice saved", StringComparison.OrdinalIgnoreCase)
+            ? "تم حفظ فاتورة الشراء وتحديث المخزون بنجاح."
+            : rawMsg;
+
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="bi bi-check-circle-fill fs-5 text-success flex-shrink-0"></i>
+            <div class="flex-grow-1 fw-semibold">@msgText</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm pur-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover pur-table mb-0">
+                    <thead class="table-light">
+                        <tr class="pur-nowrap">
+                            <th class="pur-ltr">@(isAr ? "رقم الفاتورة" : "Invoice Number")</th>
+                            <th class="pur-ltr">@(isAr ? "المورد" : "Supplier")</th>
+                            <th class="pur-ltr">@(isAr ? "تاريخ الفاتورة" : "Invoice Date")</th>
+                            <th class="pur-center">@(isAr ? "عدد الأصناف" : "Items Count")</th>
+                            <th class="pur-ltr">@(isAr ? "الإجمالي" : "Total Amount")</th>
+                            <th class="pur-center">@(isAr ? "الإجراءات" : "Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var inv in Model)
+                            {
+                                var invNo = GetPropStr(inv, "InvoiceNumber", "Number");
+                                if (string.IsNullOrWhiteSpace(invNo)) invNo = $"PUR-{inv.Id:D4}";
+
+                                var supplierProp = inv.GetType().GetProperty("Supplier")?.GetValue(inv);
+                                var supplierName = GetPropStr(supplierProp, "Name");
+                                if (string.IsNullOrWhiteSpace(supplierName)) supplierName = "-";
+
+                                var invDate = GetPropDt(inv, "PurchaseDate", "InvoiceDate", "Date", "CreatedAt") ?? DateTime.Today;
+
+                                int count = 0;
+                                decimal sum = 0m;
+
+                                if (itemCountsDict != null && itemCountsDict.TryGetValue(inv.Id, out var cVal))
+                                {
+                                    count = cVal;
+                                }
+                                else
+                                {
+                                    var itemsCol = (inv.GetType().GetProperty("Items")?.GetValue(inv)
+                                                    ?? inv.GetType().GetProperty("PurchaseItems")?.GetValue(inv)
+                                                    ?? inv.GetType().GetProperty("InvoiceItems")?.GetValue(inv)) as IEnumerable;
+                                    if (itemsCol != null)
+                                    {
+                                        foreach (var it in itemsCol)
+                                        {
+                                            if (it == null) continue;
+                                            count++;
+                                            sum += GetPropDec(it, "Quantity", "Qty") * GetPropDec(it, "UnitCost", "CostPrice", "Price");
+                                        }
+                                    }
+                                }
+
+                                if (computedTotalsDict != null && computedTotalsDict.TryGetValue(inv.Id, out var tVal))
+                                {
+                                    sum = tVal;
+                                }
+                                else if (sum == 0m)
+                                {
+                                    sum = GetPropDec(inv, "TotalAmount", "TotalCost", "Total");
+                                }
+
+                                <tr>
+                                    <td class="pur-ltr pur-nowrap fw-bold">@invNo</td>
+                                    <td class="pur-ltr">@supplierName</td>
+                                    <td class="pur-ltr pur-nowrap">@invDate.ToString("yyyy-MM-dd")</td>
+                                    <td class="pur-center pur-nowrap">
+                                        <span class="pur-count-pill">@count</span>
+                                    </td>
+                                    <td class="pur-ltr pur-nowrap fw-bold text-primary">@sum.ToString("0.00")</td>
+                                    <td class="pur-center pur-nowrap">
+                                        <a asp-action="Details" asp-route-id="@inv.Id" class="btn btn-sm btn-outline-info fw-semibold px-3">
+                                            @(isAr ? "التفاصيل" : "Details")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    @(isAr ? "لا توجد فواتير مشتريات مسجلة." : "No purchase invoices found.")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

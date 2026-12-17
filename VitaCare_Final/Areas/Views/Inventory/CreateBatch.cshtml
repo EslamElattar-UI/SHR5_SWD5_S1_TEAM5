@@ -1,0 +1,118 @@
+﻿@model dynamic
+@using System.Globalization
+
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    var isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    var selectedMedId = ViewBag.SelectedMedicineId as int?;
+    var defaultExpiry = DateTime.Today.AddYears(1).ToString("yyyy-MM-dd");
+    ViewData["Title"] = isAr ? "إضافة تشغيلة جديدة" : "Add Batch";
+}
+
+<style>
+    .batch-form-card {
+        border-radius: 14px;
+    }
+
+    .batch-ltr-input {
+        direction: ltr;
+        text-align: left;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-0">@(isAr ? "إضافة تشغيلة جديدة (Batch)" : "Add New Batch")</h3>
+            <small class="text-muted">
+                @(isAr ? "إضافة دفعة جديدة لدواء وتحديث المخزون وتواريخ الصلاحية" : "Add a medicine batch with expiry date, quantity, and unit cost")
+            </small>
+        </div>
+        <a asp-action="Batches" asp-route-medicineId="@selectedMedId" class="btn btn-outline-secondary">
+            <i class="bi @(isAr ? "bi-arrow-right" : "bi-arrow-left")"></i>
+            <span>@(isAr ? "العودة للتشغيلات" : "Back to Batches")</span>
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm batch-form-card">
+        <div class="card-body p-4">
+            <form asp-action="CreateBatch" method="post">
+                @Html.AntiForgeryToken()
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger mb-3"></div>
+                }
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="MedicineId" class="form-label fw-semibold">
+                            @(isAr ? "الدواء" : "Medicine")
+                        </label>
+                        <select id="MedicineId" name="MedicineId" asp-items="ViewBag.Medicines" class="form-select batch-ltr-input" required>
+                            <option value="">@(isAr ? "-- اختر الدواء --" : "-- Select Medicine --")</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="SupplierId" class="form-label fw-semibold">
+                            @(isAr ? "المورد" : "Supplier")
+                        </label>
+                        <select id="SupplierId" name="SupplierId" asp-items="ViewBag.Suppliers" class="form-select batch-ltr-input">
+                            <option value="">@(isAr ? "-- اختر المورد --" : "-- Select Supplier --")</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="BatchNumber" class="form-label fw-semibold">
+                            @(isAr ? "رقم التشغيلة" : "Batch Number")
+                        </label>
+                        <input type="text" id="BatchNumber" name="BatchNumber" class="form-control batch-ltr-input" placeholder="e.g. BATCH-2026-01" required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="Quantity" class="form-label fw-semibold">
+                            @(isAr ? "الكمية" : "Quantity")
+                        </label>
+                        <input type="number" id="Quantity" name="Quantity" min="1" value="10" class="form-control batch-ltr-input" required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="UnitCost" class="form-label fw-semibold">
+                            @(isAr ? "سعر التكلفة" : "Unit Cost")
+                        </label>
+                        <input type="number" id="UnitCost" name="UnitCost" step="0.01" min="0" value="0.00" class="form-control batch-ltr-input" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="ExpiryDate" class="form-label fw-semibold">
+                            @(isAr ? "تاريخ انتهاء الصلاحية" : "Expiry Date")
+                        </label>
+                        <input type="date" id="ExpiryDate" name="ExpiryDate" value="@defaultExpiry" class="form-control batch-ltr-input" required />
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Batches" asp-route-medicineId="@selectedMedId" class="btn btn-secondary">@(isAr ? "إلغاء" : "Cancel")</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        <span>@(isAr ? "حفظ التشغيلة" : "Save Batch")</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

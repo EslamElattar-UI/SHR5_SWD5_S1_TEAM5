@@ -1,0 +1,205 @@
+﻿@using System.Globalization
+@model Smart_Pharmacy_Management_System.Models.Medicine
+
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    bool isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    ViewData["Title"] = isAr ? "تفاصيل الدواء" : "Medicine Details";
+
+    var isOutOfStock = Model.StockQuantity <= 0;
+    var isLowStock = !isOutOfStock && Model.StockQuantity <= Model.ReorderLevel;
+    var isExpired = Model.ExpiryDate.Date < DateTime.Today;
+    var isExpiringSoon = !isExpired && Model.ExpiryDate.Date <= DateTime.Today.AddDays(30);
+
+    string unitLabel = isAr ? "وحدة" : "units";
+    string currencyLabel = isAr ? "ج.م" : "EGP";
+}
+
+<style>
+    .med-details-card {
+        border-radius: 16px;
+    }
+
+    .med-detail-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1.25rem;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+        .med-detail-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0.25rem;
+        }
+
+        .med-detail-row:first-child {
+            padding-top: 0.25rem;
+        }
+
+    .med-detail-label {
+        font-weight: 600;
+        color: var(--bs-secondary-color, #64748b);
+        min-width: 190px;
+    }
+
+    .med-detail-value {
+        font-weight: 500;
+        flex: 1 1 260px;
+        text-align: end;
+    }
+
+    .med-ltr {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+</style>
+
+<div class="container mt-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">@Model.Name</h3>
+            <small class="text-muted">
+                @(isAr ? "بيانات الكتالوج الدوائي وحالة المخزون والصلاحية" : "Medicine catalog and stock information")
+            </small>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-1"></i>@(isAr ? "تعديل" : "Edit")
+            </a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>@(isAr ? "حذف" : "Delete")
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-right-short me-1"></i>@(isAr ? "العودة للقائمة" : "Back to List")
+            </a>
+        </div>
+    </div>
+
+    <div class="card pharma-card med-details-card shadow-sm">
+        <div class="card-body p-4">
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "اسم الدواء" : "Name")</div>
+                <div class="med-detail-value fw-bold">@Model.Name</div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "المادة الفعالة" : "Active Ingredient")</div>
+                <div class="med-detail-value text-muted">
+                    @(string.IsNullOrWhiteSpace(Model.ActiveIngredient) ? "-" : Model.ActiveIngredient)
+                </div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "الباركود" : "Barcode")</div>
+                <div class="med-detail-value">
+                    @if (string.IsNullOrWhiteSpace(Model.Barcode))
+                    {
+                        <span>-</span>
+                    }
+                    else
+                    {
+                        <span class="med-ltr font-monospace">@Model.Barcode</span>
+                    }
+                </div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "التصنيف الطبي" : "Category")</div>
+                <div class="med-detail-value">@(Model.Category?.Name ?? "-")</div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "المورد" : "Supplier")</div>
+                <div class="med-detail-value">@(Model.Supplier?.Name ?? "-")</div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "السعر" : "Price")</div>
+                <div class="med-detail-value fw-semibold">
+                    <span class="med-ltr">@Model.Price.ToString("0.00")</span> @currencyLabel
+                </div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "الرصيد المتاح" : "Stock Quantity")</div>
+                <div class="med-detail-value">
+                    @if (isOutOfStock)
+                    {
+                        <span class="badge bg-danger">
+                            @(isAr ? "نفد المخزون" : "Out of Stock") (<span class="med-ltr">@Model.StockQuantity</span> @unitLabel)
+                        </span>
+                    }
+                    else if (isLowStock)
+                    {
+                        <span class="badge bg-warning text-dark">
+                            @(isAr ? "رصيد منخفض" : "Low Stock") (<span class="med-ltr">@Model.StockQuantity</span> @unitLabel)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">
+                            <span class="med-ltr">@Model.StockQuantity</span> @unitLabel
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "حد إعادة الطلب" : "Reorder Level")</div>
+                <div class="med-detail-value">
+                    <span class="med-ltr">@Model.ReorderLevel</span> @unitLabel
+                </div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "تاريخ الصلاحية" : "Expiry Date")</div>
+                <div class="med-detail-value">
+                    @{
+                        string expiryBadgeClass = isExpired
+                            ? "text-danger fw-bold"
+                            : (isExpiringSoon ? "text-warning-emphasis fw-semibold" : "text-success fw-semibold");
+                    }
+                    <span class="med-ltr @expiryBadgeClass">@Model.ExpiryDate.ToString("yyyy-MM-dd")</span>
+                    @if (isExpired)
+                    {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">
+                            @(isAr ? "منتهي الصلاحية" : "Expired")
+                        </span>
+                    }
+                    else if (isExpiringSoon)
+                    {
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1">
+                            @(isAr ? "قريب الانتهاء" : "Expiring Soon")
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="med-detail-row">
+                <div class="med-detail-label">@(isAr ? "نوع الصرف" : "Dispensing Type")</div>
+                <div class="med-detail-value">
+                    @if (Model.RequiresPrescription)
+                    {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                            @(isAr ? "يستلزم روشتة طبية (Rx)" : "Prescription Required (Rx)")
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                            @(isAr ? "صرف مباشر بدون روشتة (OTC)" : "Over-the-Counter (OTC)")
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,119 @@
+﻿@model Smart_Pharmacy_Management_System.Models.Category
+@using System.Globalization
+
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    var isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    ViewData["Title"] = isAr ? "تعديل فئة" : "Edit Category";
+}
+
+<style>
+    .cat-edit-card {
+        border-radius: 14px;
+    }
+
+    .cat-active-title {
+        display: inline-block;
+        padding: 0.2rem 0.65rem;
+        border-radius: 8px;
+        background: linear-gradient(90deg, rgba(13, 148, 136, 0.16), rgba(2, 132, 199, 0.14));
+        border-inline-start: 4px solid #0d9488;
+        color: #0f172a;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    [data-bs-theme="dark"] .cat-active-title {
+        color: #f8fafc;
+        background: linear-gradient(90deg, rgba(20, 184, 166, 0.25), rgba(56, 189, 248, 0.18));
+    }
+
+    .cat-field-box {
+        padding: 0.65rem 0.8rem;
+        border-radius: 10px;
+        transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+        .cat-field-box:hover,
+        .cat-field-box:focus-within {
+            background-color: rgba(13, 148, 136, 0.08);
+            box-shadow: inset 3px 0 0 #0d9488;
+        }
+
+            .cat-field-box:hover .form-label,
+            .cat-field-box:focus-within .form-label {
+                color: #0d9488;
+                font-weight: 700 !important;
+            }
+
+    .cat-ltr-input {
+        direction: ltr;
+        text-align: left;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-1 cat-active-title">
+                <i class="bi bi-pencil-square me-1"></i>
+                <span>@(isAr ? "تعديل فئة" : "Edit Category")</span>
+            </h3>
+            <div>
+                <small class="text-muted">
+                    @(isAr ? "تحديث بيانات الفئة الدوائية" : "Update category details")
+                </small>
+            </div>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi @(isAr ? "bi-arrow-right" : "bi-arrow-left")"></i>
+            <span>@(isAr ? "العودة للقائمة" : "Back to List")</span>
+        </a>
+    </div>
+
+    <div class="card shadow-sm cat-edit-card">
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                <div class="cat-field-box mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">
+                        @(isAr ? "اسم الفئة" : "Name")
+                    </label>
+                    <input asp-for="Name" class="form-control cat-ltr-input" placeholder="e.g. Analgesics & Antipyretics" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="cat-field-box mb-4">
+                    <label asp-for="Description" class="form-label fw-semibold">
+                        @(isAr ? "الوصف" : "Description")
+                    </label>
+                    <textarea asp-for="Description" rows="3" class="form-control cat-ltr-input" placeholder="e.g. Pain relievers and fever reducers"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        @(isAr ? "إلغاء" : "Cancel")
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        <span>@(isAr ? "تحديث الفئة" : "Update Category")</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

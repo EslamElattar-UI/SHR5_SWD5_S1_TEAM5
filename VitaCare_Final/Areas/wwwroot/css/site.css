@@ -1,0 +1,368 @@
+:root {
+    --pharma-primary: #0f766e;
+    --pharma-primary-dark: #115e59;
+    --pharma-primary-light: #ccfbf1;
+    --pharma-accent: #0284c7;
+    --pharma-bg: #f3f8f7;
+    --pharma-surface: #ffffff;
+    --pharma-text: #0f172a;
+    --pharma-muted: #64748b;
+    --pharma-border: #e2ecea;
+    --pharma-warning-bg: #fffbeb;
+    --pharma-warning-border: #fde68a;
+    --pharma-warning-text: #b45309;
+}
+
+body.pharma-body {
+    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    background-color: var(--pharma-bg);
+    color: var(--pharma-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.text-teal {
+    color: var(--pharma-primary) !important;
+}
+
+/* Navbar */
+.pharma-navbar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--pharma-border);
+    padding: 0.7rem 0;
+}
+
+.pharma-logo-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--pharma-primary), var(--pharma-accent));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    box-shadow: 0 8px 18px -6px rgba(15, 118, 110, 0.45);
+}
+
+.brand-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--pharma-text);
+    line-height: 1.1;
+}
+
+.brand-sub {
+    font-size: 0.72rem;
+    color: var(--pharma-muted);
+    letter-spacing: 0.3px;
+}
+
+.pharma-nav-link {
+    color: #334155 !important;
+    font-weight: 500;
+    font-size: 0.92rem;
+    border-radius: 10px;
+    padding: 0.48rem 0.85rem !important;
+    transition: all 0.2s ease;
+}
+
+    .pharma-nav-link:hover {
+        background-color: var(--pharma-primary-light);
+        color: var(--pharma-primary-dark) !important;
+    }
+
+/* Hero Section */
+.pharma-hero {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 52%, #0284c7 100%);
+    color: #ffffff;
+    border-radius: 24px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 35px -18px rgba(15, 118, 110, 0.55);
+}
+
+    .pharma-hero::after {
+        content: "\F238";
+        font-family: "bootstrap-icons";
+        position: absolute;
+        right: -25px;
+        bottom: -35px;
+        font-size: 13rem;
+        opacity: 0.08;
+        pointer-events: none;
+    }
+
+.pharma-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+}
+
+.btn-pharma-light {
+    background: #ffffff;
+    color: var(--pharma-primary-dark);
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    padding: 0.65rem 1.25rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .btn-pharma-light:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.25);
+        color: var(--pharma-primary-dark);
+    }
+
+.btn-pharma-outline-light {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-weight: 600;
+    border-radius: 12px;
+    padding: 0.65rem 1.25rem;
+}
+
+    .btn-pharma-outline-light:hover {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+    }
+
+/* Cards & Stats */
+.pharma-card {
+    background: var(--pharma-surface);
+    border: 1px solid var(--pharma-border);
+    border-radius: 18px;
+    box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .pharma-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 26px -14px rgba(15, 23, 42, 0.16);
+    }
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.icon-teal {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.icon-blue {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.icon-amber {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.icon-rose {
+    background: #ffe4e6;
+    color: #be123c;
+}
+
+.pharma-alert-box {
+    background: var(--pharma-warning-bg);
+    border: 1px solid var(--pharma-warning-border);
+    color: var(--pharma-warning-text);
+    border-radius: 16px;
+}
+
+.pharma-footer {
+    background: #ffffff;
+    border-top: 1px solid var(--pharma-border);
+}
+/* Switch Controls for Language & Theme */
+.pharma-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--pharma-border);
+    background-color: var(--pharma-surface);
+    color: var(--pharma-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.12);
+}
+
+    .pharma-switch-btn:hover {
+        border-color: var(--pharma-primary);
+        color: var(--pharma-primary);
+        transform: translateY(-1px);
+    }
+
+.pharma-theme-icon-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+}
+
+/* Dark Theme Clinical Palette */
+html[data-pharma-theme="dark"] {
+    --pharma-primary: #14b8a6;
+    --pharma-primary-dark: #2dd4bf;
+    --pharma-primary-light: rgba(20, 184, 166, 0.16);
+    --pharma-accent: #38bdf8;
+    --pharma-bg: #0b1318;
+    --pharma-surface: #111c24;
+    --pharma-text: #e6f1f0;
+    --pharma-muted: #94a3b8;
+    --pharma-border: #1e2f3a;
+    --pharma-warning-bg: rgba(245, 158, 11, 0.12);
+    --pharma-warning-border: rgba(245, 158, 11, 0.3);
+    --pharma-warning-text: #fbbf24;
+}
+
+    html[data-pharma-theme="dark"] .pharma-navbar {
+        background: rgba(17, 28, 36, 0.92);
+    }
+
+    html[data-pharma-theme="dark"] .navbar-brand .brand-title,
+    html[data-pharma-theme="dark"] .pharma-nav-link,
+    html[data-pharma-theme="dark"] .text-dark,
+    html[data-pharma-theme="dark"] h1,
+    html[data-pharma-theme="dark"] h2,
+    html[data-pharma-theme="dark"] h3,
+    html[data-pharma-theme="dark"] h4,
+    html[data-pharma-theme="dark"] h5,
+    html[data-pharma-theme="dark"] h6 {
+        color: var(--pharma-text) !important;
+    }
+
+        html[data-pharma-theme="dark"] .pharma-nav-link:hover {
+            background-color: var(--pharma-primary-light);
+            color: var(--pharma-primary-dark) !important;
+        }
+
+    html[data-pharma-theme="dark"] .pharma-footer,
+    html[data-pharma-theme="dark"] .table {
+        background-color: var(--pharma-surface);
+        color: var(--pharma-text);
+        --bs-table-bg: var(--pharma-surface);
+        --bs-table-color: var(--pharma-text);
+        --bs-table-hover-bg: rgba(20, 184, 166, 0.08);
+        --bs-table-hover-color: var(--pharma-text);
+        --bs-table-border-color: var(--pharma-border);
+    }
+
+        html[data-pharma-theme="dark"] .table thead th,
+        html[data-pharma-theme="dark"] .table-light {
+            background-color: #16242e !important;
+            color: var(--pharma-muted) !important;
+            border-color: var(--pharma-border) !important;
+        }
+
+    html[data-pharma-theme="dark"] .form-control,
+    html[data-pharma-theme="dark"] .form-select {
+        background-color: #0e171e;
+        border-color: var(--pharma-border);
+        color: var(--pharma-text);
+    }
+
+        html[data-pharma-theme="dark"] .form-control::placeholder {
+            color: var(--pharma-muted);
+        }
+
+    html[data-pharma-theme="dark"] .pharma-card .bg-light {
+        background-color: #16242e !important;
+        border-color: var(--pharma-border) !important;
+    }
+
+/* =========================================================
+   VitaCare Global Auto-Theme & Consistency Layer (All Pages)
+   ========================================================= */
+
+/* 1. توحيد شكل أي Alert نجاح أو خطأ أو تحذير في أي صفحة */
+.alert {
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+    .alert.alert-success {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        border: 1px solid rgba(25, 135, 84, 0.25);
+        box-shadow: 0 6px 18px rgba(25, 135, 84, 0.08);
+        font-weight: 600;
+    }
+
+        .alert.alert-success .vc-auto-check-icon {
+            font-size: 1.25rem;
+            color: #198754;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+[data-pharma-theme="dark"] .alert.alert-success,
+[data-bs-theme="dark"] .alert.alert-success {
+    background-color: rgba(25, 135, 84, 0.16);
+    color: #75b798;
+    border-color: rgba(117, 183, 152, 0.3);
+}
+
+/* 2. توحيد الجداول في كل الصفحات (تناسق الصفوف والأعمدة والـ Hover) */
+.table {
+    vertical-align: middle;
+}
+
+    .table thead th {
+        font-weight: 700;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .table tbody td {
+        vertical-align: middle;
+        padding-top: 0.72rem;
+        padding-bottom: 0.72rem;
+    }
+
+/* 3. فئات مساعدة عامة متاحة في أي View داخل المشروع */
+.vc-ltr {
+    direction: ltr;
+    display: inline-block;
+}
+
+.vc-nowrap {
+    white-space: nowrap;
+}
+
+.vc-card {
+    border-radius: 14px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+[data-pharma-theme="dark"] .vc-card,
+[data-bs-theme="dark"] .vc-card {
+    border-color: rgba(255, 255, 255, 0.09);
+}
+

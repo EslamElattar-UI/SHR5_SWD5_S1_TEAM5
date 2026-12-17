@@ -1,0 +1,153 @@
+﻿@using System.Globalization
+@model Smart_Pharmacy_Management_System.Models.Medicine
+
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    bool isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    ViewData["Title"] = isAr ? "تعديل بيانات الدواء" : "Edit Medicine";
+}
+
+<style>
+    .med-edit-card {
+        border-radius: 16px;
+    }
+
+    .med-ltr-input {
+        direction: ltr;
+        text-align: start;
+    }
+</style>
+
+<div class="container mt-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">
+                @(isAr ? "تعديل بيانات الدواء" : "Edit Medicine")
+            </h3>
+            <small class="text-muted">
+                @(isAr ? "تحديث بيانات الصنف الدوائي والرصيد والصلاحية والتصنيف" : "Update medicine details, stock levels, expiry date, and classification")
+            </small>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-right-short me-1"></i>@(isAr ? "العودة للقائمة" : "Back")
+        </a>
+    </div>
+
+    <div class="card pharma-card med-edit-card shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-semibold">
+                            @(isAr ? "اسم الدواء" : "Name")
+                        </label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ActiveIngredient" class="form-label fw-semibold">
+                            @(isAr ? "المادة الفعالة" : "Active Ingredient")
+                        </label>
+                        <input asp-for="ActiveIngredient" class="form-control" />
+                        <span asp-validation-for="ActiveIngredient" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Barcode" class="form-label fw-semibold">
+                            @(isAr ? "الباركود" : "Barcode")
+                        </label>
+                        <input asp-for="Barcode" class="form-control med-ltr-input font-monospace" />
+                        <span asp-validation-for="Barcode" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label fw-semibold">
+                            @(isAr ? "السعر" : "Price")
+                        </label>
+                        <input asp-for="Price" type="number" step="0.01" min="0" class="form-control med-ltr-input" />
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="StockQuantity" class="form-label fw-semibold">
+                            @(isAr ? "الرصيد المتاح" : "Stock Quantity")
+                        </label>
+                        <input asp-for="StockQuantity" type="number" min="0" class="form-control med-ltr-input" />
+                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ReorderLevel" class="form-label fw-semibold">
+                            @(isAr ? "حد إعادة الطلب" : "Reorder Level")
+                        </label>
+                        <input asp-for="ReorderLevel" type="number" min="0" class="form-control med-ltr-input" />
+                        <span asp-validation-for="ReorderLevel" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ExpiryDate" class="form-label fw-semibold">
+                            @(isAr ? "تاريخ الصلاحية" : "Expiry Date")
+                        </label>
+                        <input asp-for="ExpiryDate" type="date" class="form-control med-ltr-input" />
+                        <span asp-validation-for="ExpiryDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label fw-semibold">
+                            @(isAr ? "التصنيف الطبي" : "Category")
+                        </label>
+                        <select asp-for="CategoryId" asp-items="@(ViewBag.Categories as IEnumerable<SelectListItem>)" class="form-select">
+                            <option value="">@(isAr ? "اختر التصنيف" : "Choose Category")</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SupplierId" class="form-label fw-semibold">
+                            @(isAr ? "المورد" : "Supplier")
+                        </label>
+                        <select asp-for="SupplierId" asp-items="@(ViewBag.Suppliers as IEnumerable<SelectListItem>)" class="form-select">
+                            <option value="">@(isAr ? "اختر المورد" : "Choose Supplier")</option>
+                        </select>
+                        <span asp-validation-for="SupplierId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 pt-1">
+                        <div class="form-check">
+                            <input asp-for="RequiresPrescription" class="form-check-input" />
+                            <label asp-for="RequiresPrescription" class="form-check-label fw-medium">
+                                @(isAr ? "يستلزم روشتة طبية (Rx)" : "Requires Prescription")
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check2-circle me-1"></i>@(isAr ? "حفظ التعديلات" : "Save Changes")
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-3">
+                        @(isAr ? "إلغاء" : "Back")
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

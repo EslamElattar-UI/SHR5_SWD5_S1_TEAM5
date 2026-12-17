@@ -1,0 +1,148 @@
+﻿@{
+    var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
+    var isAr = lang == "ar";
+    ViewData["Title"] = isAr ? "سياسة الخصوصية" : "Privacy Policy";
+}
+
+<style>
+    .priv-hero {
+        background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 1.75rem 2rem;
+    }
+
+    .priv-card {
+        border-radius: 14px;
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+        .priv-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+        }
+
+    .priv-icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(13, 148, 136, 0.12);
+        color: #0d9488;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="priv-hero shadow-sm mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-white bg-opacity-25 text-white mb-2">
+                    <i class="bi bi-shield-check me-1"></i>
+                    @(isAr ? "حماية البيانات وأمان التشغيل" : "Data Protection & Operational Safety")
+                </span>
+                <h2 class="mb-1 fw-bold">
+                    @(isAr ? "سياسة الخصوصية - نظام فيتا كير" : "Privacy Policy - VitaCare")
+                </h2>
+                <p class="mb-0 opacity-90">
+                    @(isAr
+                        ? "نلتزم بحماية بيانات الصيدلية، سجلات التشغيلات، فواتير المشتريات والمبيعات، وحسابات المستخدمين بأعلى معايير الأمان."
+                        : "We are committed to protecting pharmacy data, batch records, purchase and sales invoices, and user accounts.")
+                </p>
+            </div>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-light fw-semibold">
+                <i class="bi bi-grid-1x2"></i>
+                <span>@(isAr ? "العودة للرئيسية" : "Back to Dashboard")</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card shadow-sm priv-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="priv-icon-box"><i class="bi bi-database-lock"></i></span>
+                        <h5 class="mb-0 fw-bold">
+                            @(isAr ? "1. البيانات التي يتم حفظها" : "1. Data We Store")
+                        </h5>
+                    </div>
+                    <p class="text-muted mb-0">
+                        @(isAr
+                            ? "يحتفظ النظام ببيانات الأدوية، المواد الفعالة، الباركود، الفئات، الموردين، تشغيلات المخزون (Batches) وتواريخ الصلاحية، بالإضافة إلى فواتير الشراء والبيع لضمان دقة الجرد وتطبيق نظام الصرف أولاً للأقرب انتهاءً (FEFO)."
+                            : "The system stores medicine records, active ingredients, barcodes, categories, suppliers, inventory batches and expiry dates, as well as purchase and sales invoices to support accurate stock tracking and FEFO dispensing.")
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm priv-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="priv-icon-box"><i class="bi bi-person-check"></i></span>
+                        <h5 class="mb-0 fw-bold">
+                            @(isAr ? "2. أمان الحسابات والوصول" : "2. Account & Access Security")
+                        </h5>
+                    </div>
+                    <p class="text-muted mb-0">
+                        @(isAr
+                            ? "يقتصر الوصول إلى لوحة التحكم والعمليات التشغيلية على الحسابات المصرح لها، ويتم التحقق من الجلسات وحماية العمليات الحساسة مثل إضافة أو تعديل أو حذف الأدوية وإصدار الفواتير."
+                            : "Access to the workspace and operational workflows is restricted to authorized accounts, with session checks and protection over sensitive actions such as managing medicines and issuing invoices.")
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm priv-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="priv-icon-box"><i class="bi bi-sliders"></i></span>
+                        <h5 class="mb-0 fw-bold">
+                            @(isAr ? "3. ملفات تعريف الارتباط وتفضيلات العرض" : "3. Cookies & Display Preferences")
+                        </h5>
+                    </div>
+                    <p class="text-muted mb-0">
+                        @(isAr
+                            ? "يستخدم النظام ملفات تعريف الارتباط والتخزين المحلي لحفظ لغة الواجهة المفضلة (العربية أو الإنجليزية)، اتجاه الصفحة (RTL/LTR)، والوضع الليلي أو النهاري دون مشاركة هذه التفضيلات لأي جهات خارجية."
+                            : "The system uses cookies and local storage to remember your preferred interface language (Arabic or English), layout direction (RTL/LTR), and light or dark theme without sharing preferences with third parties.")
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm priv-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span class="priv-icon-box"><i class="bi bi-heart-pulse"></i></span>
+                        <h5 class="mb-0 fw-bold">
+                            @(isAr ? "4. سلامة الدواء وتنبيهات الصلاحية" : "4. Medication Safety & Expiry Alerts")
+                        </h5>
+                    </div>
+                    <p class="text-muted mb-0">
+                        @(isAr
+                            ? "تساعد تنبيهات النواقص وتواريخ الانتهاء والأدوية التي تتطلب وصفة طبية (Rx) فريق الصيدلية على مراجعة حالة الصنف قبل الصرف وتقليل مخاطر الأخطاء التشغيلية."
+                            : "Low stock indicators, expiry date highlights, and prescription (Rx) markers help pharmacy staff verify item status before dispensing and reduce operational errors.")
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm priv-card mt-3">
+        <div class="card-body p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted">
+            <span>
+                <i class="bi bi-info-circle me-1"></i>
+                @(isAr ? "آخر تحديث لسياسة الخصوصية: ديسمبر 2026" : "Last updated: December 2026")
+            </span>
+            <span>
+                @(isAr ? "نظام فيتا كير الذكي لإدارة الصيدليات" : "VitaCare Smart Pharmacy Management System")
+            </span>
+        </div>
+    </div>
+</div>

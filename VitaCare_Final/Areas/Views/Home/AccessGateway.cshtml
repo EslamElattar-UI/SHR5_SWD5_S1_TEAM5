@@ -1,0 +1,71 @@
+﻿@using Smart_Pharmacy_Management_System.Services
+@inject LanguageService LangService
+@{
+    var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
+    bool isAr = lang == "ar";
+    ViewData["Title"] = isAr ? "بوابة الدخول والصلاحيات" : "Authentication Gateway";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="pharma-card p-4 p-md-5">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="pharma-logo-badge" style="width:52px;height:52px;font-size:1.5rem;">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </span>
+                    <div>
+                        <span class="badge bg-teal-subtle text-teal mb-1">
+                            @(isAr ? "وصول مقيد بالصلاحيات" : "Role-Protected Clinical Workspace")
+                        </span>
+                        <h2 class="fw-bold mb-0">
+                            @(isAr ? "تسجيل الدخول مطلوب للوصول إلى النظام" : "Sign In Required to Access Smart_Pharmacy_Management_System")
+                        </h2>
+                    </div>
+                </div>
+
+                <p class="text-muted mb-4">
+                    @(isAr
+                        ? "بيانات الأدوية والمخزون والروشتات والفواتير محمية ولا تظهر للزوار غير المسجلين. يجب أن يكون لديك حساب مسجل بالفعل لتسجيل الدخول، أو إنشاء حساب جديد أولاً."
+                        : "Pharmacy inventory, active ingredients, prescriptions, and dispensing records are protected. You must have an existing account to sign in, or register a new account first.")
+                </p>
+
+                <div class="pharma-alert-box p-3 mb-3">
+                    <div class="fw-bold mb-1">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        @(isAr ? "تنبيه تسجيل الدخول (Login):" : "Sign-In Notice (Login):")
+                    </div>
+                    <p class="small mb-0">
+                        @(isAr
+                            ? "لا يمكن تسجيل الدخول بأي بيانات غير مسجلة في قاعدة البيانات. إذا لم يكن لديك حساب بعد، انتقل أولاً إلى صفحة إنشاء حساب (Register)."
+                            : "Authentication is strictly verified against registered accounts. If you do not have an account yet, please go to Register first.")
+                    </p>
+                </div>
+
+                <div class="p-3 rounded-4 border mb-4 bg-light bg-opacity-50">
+                    <div class="fw-bold text-teal mb-1">
+                        <i class="bi bi-person-plus-fill me-1"></i>
+                        @(isAr ? "تنبيه إنشاء الحساب (Register):" : "Registration Notice (Register):")
+                    </div>
+                    <p class="small text-muted mb-0">
+                        @(isAr
+                            ? "عند إنشاء حساب جديد، استخدم بريداً إلكترونياً صحيحاً وكلمة مرور قوية، وبعد إتمام التسجيل يمكنك تسجيل الدخول والوصول إلى لوحة التحكم."
+                            : "When creating a new account, use a valid email and a strong password, then proceed to Sign In to access the dashboard.")
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-success px-4 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>
+                        @(isAr ? "الذهاب إلى صفحة تسجيل الدخول (Login)" : "Go to Login Page")
+                    </a>
+
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-secondary px-4 py-2 fw-semibold">
+                        <i class="bi bi-person-plus me-1"></i>
+                        @(isAr ? "إنشاء حساب جديد (Register)" : "Create New Account (Register)")
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

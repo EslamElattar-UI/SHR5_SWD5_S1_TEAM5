@@ -1,0 +1,156 @@
+﻿@model Smart_Pharmacy_Management_System.Models.Sale
+
+@{
+    var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
+    var isAr = lang == "ar";
+    var currencyLabel = isAr ? "ج.م" : "EGP";
+    var unitLabel = isAr ? "وحدة" : "units";
+    ViewData["Title"] = isAr ? $"تفاصيل فاتورة البيع #{Model.Id}" : $"Sale Invoice #{Model.Id}";
+}
+
+<style>
+    .sale-details-card {
+        border-radius: 16px;
+    }
+
+    .sale-ltr {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+
+    .sale-table th,
+    .sale-table td {
+        vertical-align: middle;
+        padding: 0.7rem 0.65rem;
+    }
+</style>
+
+<div class="container mt-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">
+                @(isAr ? "تفاصيل فاتورة البيع" : "Sale Invoice Details")
+                <span class="text-primary sale-ltr">#@Model.Id</span>
+            </h3>
+            <small class="text-muted">
+                @(isAr ? "عرض الأصناف المصروفة والتشغيلات المستخدمة وفق نظام FEFO" : "Dispensed items and FEFO batches used in this invoice")
+            </small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-receipt me-1"></i>@(isAr ? "كل الفواتير" : "All Invoices")
+            </a>
+            <a asp-action="Create" class="btn btn-success">
+                <i class="bi bi-plus-lg me-1"></i>@(isAr ? "فاتورة جديدة" : "New Sale")
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success mb-3">
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
+    }
+
+    <div class="card pharma-card sale-details-card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="text-muted small mb-1">@(isAr ? "رقم الفاتورة" : "Invoice #")</div>
+                    <div class="fw-bold fs-5 sale-ltr">#@Model.Id</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small mb-1">@(isAr ? "تاريخ الفاتورة" : "Invoice Date")</div>
+                    <div class="fw-semibold sale-ltr">@Model.SaleDate.ToString("yyyy-MM-dd HH:mm")</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small mb-1">@(isAr ? "العميل" : "Customer")</div>
+                    <div class="fw-semibold sale-ltr">
+                        @(string.IsNullOrWhiteSpace(Model.CustomerName) ? (isAr ? "عميل نقدي" : "Walk-in Customer") : Model.CustomerName)
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small mb-1">@(isAr ? "الإجمالي المستحق" : "Total Amount")</div>
+                    <div class="fw-bold fs-5 text-success">
+                        <span class="sale-ltr">@Model.TotalAmount.ToString("0.00")</span> @currencyLabel
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.HasPrescription || !string.IsNullOrWhiteSpace(Model.PrescriptionNotes))
+            {
+                <hr class="my-3" />
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                            @(isAr ? "مرفق روشتة طبية" : "Prescription Attached")
+                        </span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.PrescriptionNotes))
+                    {
+                        <div class="col-md-8">
+                            <span class="text-muted small">@(isAr ? "ملاحظات الروشتة:" : "Notes:")</span>
+                            <span class="fw-medium sale-ltr">@Model.PrescriptionNotes</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card pharma-card sale-details-card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover sale-table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>@(isAr ? "الدواء" : "Medicine")</th>
+                            <th>@(isAr ? "رقم التشغيلة" : "Batch #")</th>
+                            <th class="text-center">@(isAr ? "الكمية" : "Quantity")</th>
+                            <th>@(isAr ? "سعر الوحدة" : "Unit Price")</th>
+                            <th>@(isAr ? "إجمالي الصنف" : "Line Total")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.SaleDetails != null && Model.SaleDetails.Any())
+                        {
+                            foreach (var detail in Model.SaleDetails)
+                            {
+                                var lineTotal = detail.Quantity * detail.UnitPrice;
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <span class="sale-ltr">@(detail.Medicine?.Name ?? $"#{detail.MedicineId}")</span>
+                                    </td>
+                                    <td>
+                                        <span class="sale-ltr font-monospace">@(detail.MedicineBatch?.BatchNumber ?? "-")</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                            <span class="sale-ltr">@detail.Quantity</span> @unitLabel
+                                        </span>
+                                    </td>
+                                    <td class="fw-medium">
+                                        <span class="sale-ltr">@detail.UnitPrice.ToString("0.00")</span> @currencyLabel
+                                    </td>
+                                    <td class="fw-bold text-success">
+                                        <span class="sale-ltr">@lineTotal.ToString("0.00")</span> @currencyLabel
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    @(isAr ? "لا توجد بنود في هذه الفاتورة." : "No items in this invoice.")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

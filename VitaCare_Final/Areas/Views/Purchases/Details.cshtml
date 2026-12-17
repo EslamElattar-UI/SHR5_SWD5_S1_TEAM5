@@ -1,0 +1,313 @@
+﻿@model Smart_Pharmacy_Management_System.Models.PurchaseInvoice
+@using System.Collections
+@using System.Globalization
+
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    var isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    var today = DateTime.Today;
+    var expiryThreshold = today.AddDays(30);
+
+    string GetPropString(object? obj, params string[] names)
+    {
+        if (obj == null) return string.Empty;
+        var t = obj.GetType();
+        foreach (var n in names)
+        {
+            var val = t.GetProperty(n)?.GetValue(obj)?.ToString();
+            if (!string.IsNullOrWhiteSpace(val)) return val.Trim();
+        }
+        return string.Empty;
+    }
+
+    DateTime? GetPropDate(object? obj, params string[] names)
+    {
+        if (obj == null) return null;
+        var t = obj.GetType();
+        foreach (var n in names)
+        {
+            var val = t.GetProperty(n)?.GetValue(obj);
+            if (val is DateTime dt) return dt;
+            if (val is DateOnly dOnly) return dOnly.ToDateTime(TimeOnly.MinValue);
+            if (val != null && DateTime.TryParse(val.ToString(), out var parsed)) return parsed;
+        }
+        return null;
+    }
+
+    decimal GetPropDecimal(object? obj, params string[] names)
+    {
+        if (obj == null) return 0m;
+        var t = obj.GetType();
+        foreach (var n in names)
+        {
+            var val = t.GetProperty(n)?.GetValue(obj);
+            if (val != null && decimal.TryParse(val.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+                return d;
+        }
+        return 0m;
+    }
+
+    var invoiceNumber = GetPropString(Model, "InvoiceNumber", "Number");
+    if (string.IsNullOrWhiteSpace(invoiceNumber))
+    {
+        invoiceNumber = $"PUR-{Model.Id:D4}";
+    }
+
+    var supplierName = GetPropString(Model.Supplier, "Name");
+    if (string.IsNullOrWhiteSpace(supplierName))
+    {
+        supplierName = "-";
+    }
+
+    var invoiceDate = GetPropDate(Model, "PurchaseDate", "InvoiceDate", "Date", "CreatedAt") ?? today;
+    var notesText = GetPropString(Model, "Notes", "Note", "Remarks");
+
+    var rawItems = (Model.GetType().GetProperty("Items")?.GetValue(Model)
+                    ?? Model.GetType().GetProperty("PurchaseItems")?.GetValue(Model)
+                    ?? Model.GetType().GetProperty("InvoiceItems")?.GetValue(Model)
+                    ?? Model.GetType().GetProperty("Details")?.GetValue(Model)) as IEnumerable;
+
+    var lineItems = new List<(string MedicineName, string BatchNumber, DateTime? ExpiryDate, decimal Quantity, decimal UnitCost, decimal Subtotal)>();
+    decimal computedTotal = 0m;
+
+    if (rawItems != null)
+    {
+        foreach (var item in rawItems)
+        {
+            if (item == null) continue;
+            var medObj = item.GetType().GetProperty("Medicine")?.GetValue(item);
+            var medName = GetPropString(medObj, "Name");
+            if (string.IsNullOrWhiteSpace(medName))
+            {
+                medName = GetPropString(item, "MedicineName", "Name");
+            }
+            if (string.IsNullOrWhiteSpace(medName)) medName = "-";
+
+            var batchNo = GetPropString(item, "BatchNumber", "BatchNo", "Batch");
+            if (string.IsNullOrWhiteSpace(batchNo)) batchNo = "-";
+
+            var expDate = GetPropDate(item, "ExpiryDate", "ExpirationDate");
+            var qty = GetPropDecimal(item, "Quantity", "Qty");
+            var unitCost = GetPropDecimal(item, "UnitCost", "CostPrice", "Price");
+            var rawSub = GetPropDecimal(item, "Subtotal", "SubTotal", "Total");
+            var subtotal = rawSub > 0 ? rawSub : (qty * unitCost);
+            computedTotal += subtotal;
+
+            lineItems.Add((medName, batchNo, expDate, qty, unitCost, subtotal));
+        }
+    }
+
+    var headerTotal = GetPropDecimal(Model, "TotalAmount", "TotalCost", "Total");
+    var totalAmount = lineItems.Any() ? computedTotal : headerTotal;
+
+    ViewData["Title"] = isAr ? $"تفاصيل فاتورة الشراء #{invoiceNumber}" : $"Purchase Invoice #{invoiceNumber}";
+}
+
+<style>
+    .pur-page-wrap {
+        max-width: 1240px;
+    }
+
+    .pur-card {
+        border-radius: 14px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .pur-meta-box {
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        background-color: rgba(15, 23, 42, 0.025);
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        height: 100%;
+    }
+
+    [data-bs-theme="dark"] .pur-meta-box {
+        background-color: rgba(255, 255, 255, 0.03);
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .pur-ltr {
+        direction: ltr;
+        text-align: left !important;
+        unicode-bidi: isolate;
+    }
+
+    .pur-center {
+        text-align: center !important;
+    }
+
+    .pur-nowrap {
+        white-space: nowrap;
+    }
+
+    .pur-table th,
+    .pur-table td {
+        vertical-align: middle;
+        padding: 0.78rem 0.7rem;
+    }
+
+    .pur-expiry-badge {
+        font-weight: 700;
+        border-radius: 8px;
+        padding: 0.22rem 0.55rem;
+        display: inline-block;
+        white-space: nowrap;
+        font-size: 0.85rem;
+    }
+
+    .pur-expiry-expired {
+        color: #dc3545 !important;
+        background-color: rgba(220, 53, 69, 0.12);
+        border: 1px solid rgba(220, 53, 69, 0.28);
+    }
+
+    .pur-expiry-soon {
+        color: #d97706 !important;
+        background-color: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.32);
+    }
+
+    .pur-expiry-safe {
+        color: #16a34a !important;
+        background-color: rgba(22, 163, 74, 0.12);
+        border: 1px solid rgba(22, 163, 74, 0.28);
+    }
+</style>
+
+<div class="container pur-page-wrap mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-1 fw-bold">
+                <span>@(isAr ? "تفاصيل فاتورة الشراء" : "Purchase Invoice")</span>
+                <span class="pur-ltr ms-1">#@invoiceNumber</span>
+            </h3>
+            <small class="text-muted">
+                @(isAr ? "بيانات الفاتورة وتشغيلات الأدوية الموردة" : "Invoice header and purchased medicine batches")
+            </small>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary pur-nowrap px-3">
+                <i class="bi @(isAr ? "bi-arrow-right" : "bi-arrow-left") me-1"></i>
+                <span>@(isAr ? "العودة للقائمة" : "Back to List")</span>
+            </a>
+            <a asp-action="Create" class="btn btn-primary pur-nowrap px-3">
+                <i class="bi bi-plus-lg me-1"></i>
+                <span>@(isAr ? "فاتورة جديدة" : "New Invoice")</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm pur-card mb-3">
+        <div class="card-body p-3 p-md-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="pur-meta-box">
+                        <div class="text-muted small mb-1">@(isAr ? "رقم الفاتورة" : "Invoice Number")</div>
+                        <div class="fw-bold pur-ltr">@invoiceNumber</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="pur-meta-box">
+                        <div class="text-muted small mb-1">@(isAr ? "المورد" : "Supplier")</div>
+                        <div class="fw-semibold pur-ltr">@supplierName</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="pur-meta-box">
+                        <div class="text-muted small mb-1">@(isAr ? "تاريخ الفاتورة" : "Invoice Date")</div>
+                        <div class="fw-semibold pur-ltr">@invoiceDate.ToString("yyyy-MM-dd")</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="pur-meta-box">
+                        <div class="text-muted small mb-1">@(isAr ? "الإجمالي الكلي" : "Total Amount")</div>
+                        <div class="fw-bold text-primary fs-5 pur-ltr">@totalAmount.ToString("0.00")</div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="pur-meta-box">
+                        <div class="text-muted small mb-1">@(isAr ? "ملاحظات" : "Notes")</div>
+                        <div class="fw-medium">@(string.IsNullOrWhiteSpace(notesText) ? "-" : notesText)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm pur-card">
+        <div class="card-header bg-transparent py-3 px-4 border-bottom">
+            <h5 class="mb-0 fw-bold">@(isAr ? "أصناف الفاتورة" : "Invoice Items")</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover pur-table mb-0">
+                    <thead class="table-light">
+                        <tr class="pur-nowrap">
+                            <th class="pur-ltr">@(isAr ? "الدواء" : "Medicine")</th>
+                            <th class="pur-ltr">@(isAr ? "رقم التشغيلة" : "Batch Number")</th>
+                            <th class="pur-center">@(isAr ? "تاريخ الانتهاء" : "Expiry Date")</th>
+                            <th class="pur-center">@(isAr ? "الكمية" : "Quantity")</th>
+                            <th class="pur-ltr">@(isAr ? "سعر الوحدة" : "Unit Cost")</th>
+                            <th class="pur-ltr">@(isAr ? "الإجمالي الفرعي" : "Subtotal")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (lineItems.Any())
+                        {
+                            foreach (var row in lineItems)
+                            {
+                                var expBadgeClass = "pur-expiry-safe";
+                                var expText = "-";
+                                if (row.ExpiryDate.HasValue)
+                                {
+                                    var d = row.ExpiryDate.Value.Date;
+                                    expText = d.ToString("yyyy-MM-dd");
+                                    if (d < today)
+                                        expBadgeClass = "pur-expiry-expired";
+                                    else if (d <= expiryThreshold)
+                                        expBadgeClass = "pur-expiry-soon";
+                                }
+
+                                <tr>
+                                    <td class="fw-bold pur-ltr">@row.MedicineName</td>
+                                    <td class="pur-ltr pur-nowrap">@row.BatchNumber</td>
+                                    <td class="pur-center pur-nowrap">
+                                        @if (row.ExpiryDate.HasValue)
+                                        {
+                                            <span class="pur-expiry-badge @expBadgeClass pur-ltr">@expText</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@expText</span>
+                                        }
+                                    </td>
+                                    <td class="pur-center pur-nowrap">
+                                        <span class="badge bg-success fs-6 px-2 py-1">@row.Quantity.ToString("0.##")</span>
+                                    </td>
+                                    <td class="pur-ltr pur-nowrap">@row.UnitCost.ToString("0.00")</td>
+                                    <td class="pur-ltr pur-nowrap fw-bold text-primary">@row.Subtotal.ToString("0.00")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    @(isAr ? "لا توجد أصناف مسجلة في هذه الفاتورة." : "No items found in this invoice.")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

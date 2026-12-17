@@ -1,0 +1,177 @@
+﻿@model IEnumerable<Smart_Pharmacy_Management_System.Models.Medicine>
+
+@{
+    var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
+    var isAr = lang == "ar";
+    var searchString = ViewBag.SearchString as string ?? "";
+    var today = DateTime.Today;
+    var expiryThreshold = today.AddDays(30);
+    var unitLabel = isAr ? "وحدة" : "units";
+    var currencyLabel = isAr ? "ج.م" : "EGP";
+    ViewData["Title"] = isAr ? "نقطة البيع (POS)" : "Point of Sale (POS)";
+}
+
+<style>
+    .pos-card {
+        border-radius: 16px;
+    }
+
+    .pos-table {
+        font-size: 0.88rem;
+        margin-bottom: 0;
+    }
+
+        .pos-table th,
+        .pos-table td {
+            vertical-align: middle;
+            padding: 0.7rem 0.65rem;
+        }
+
+    .pos-nowrap {
+        white-space: nowrap;
+    }
+
+    .pos-ltr {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+
+    .pos-col-center {
+        text-align: center !important;
+    }
+
+    .pos-expiry-badge {
+        font-weight: 700;
+        border-radius: 6px;
+        padding: 0.18rem 0.48rem;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .pos-expiry-expired {
+        color: #dc3545 !important;
+        background-color: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.25);
+    }
+
+    .pos-expiry-soon {
+        color: #d97706 !important;
+        background-color: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .pos-expiry-safe {
+        color: #16a34a !important;
+        background-color: rgba(22, 163, 74, 0.1);
+        border: 1px solid rgba(22, 163, 74, 0.25);
+    }
+</style>
+
+<div class="container mt-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">@(isAr ? "نقطة البيع (POS)" : "Point of Sale (POS)")</h3>
+            <small class="text-muted">
+                @(isAr ? "بحث سريع عن الأدوية المتاحة وتنفيذ عمليات البيع المباشر" : "Quick medicine lookup and direct dispensing")
+            </small>
+        </div>
+        <a asp-controller="Sales" asp-action="Create" class="btn btn-success pos-nowrap">
+            <i class="bi bi-lightning-charge me-1"></i>
+            <span>@(isAr ? "بيع بالـ FEFO" : "FEFO Sale")</span>
+        </a>
+    </div>
+
+    <div class="card pharma-card pos-card shadow-sm mb-3">
+        <div class="card-body py-2 px-3">
+            <form asp-action="Index" method="get" class="row g-2 align-items-center">
+                <div class="col-md-9">
+                    <input type="text" name="searchString" value="@searchString" class="form-control form-control-sm"
+                           placeholder="@(isAr ? "ابحث باسم الدواء، المادة الفعالة، أو الباركود..." : "Search by medicine name, active ingredient, or barcode...")" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary w-100 pos-nowrap">
+                        <i class="bi bi-search me-1"></i>@(isAr ? "بحث" : "Search")
+                    </button>
+                    @if (!string.IsNullOrWhiteSpace(searchString))
+                    {
+                        <a asp-action="Index" class="btn btn-sm btn-outline-secondary pos-nowrap">
+                            @(isAr ? "إعادة ضبط" : "Reset")
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card pharma-card pos-card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover pos-table">
+                    <thead class="table-light">
+                        <tr class="pos-nowrap">
+                            <th>@(isAr ? "اسم الدواء" : "Name")</th>
+                            <th>@(isAr ? "المادة الفعالة" : "Active Ingredient")</th>
+                            <th class="pos-nowrap">@(isAr ? "السعر" : "Price")</th>
+                            <th class="pos-col-center">@(isAr ? "المخزون" : "Stock")</th>
+                            <th class="pos-nowrap">@(isAr ? "تاريخ الانتهاء" : "Expiry")</th>
+                            <th class="pos-col-center">@(isAr ? "النوع" : "Rx / OTC")</th>
+                            <th class="@(isAr ? "text-start" : "text-end")">@(isAr ? "إجراء" : "Action")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                var isExpired = item.ExpiryDate.Date < today;
+                                var isExpiringSoon = !isExpired && item.ExpiryDate.Date <= expiryThreshold;
+                                var expiryClass = isExpired ? "pos-expiry-expired" : (isExpiringSoon ? "pos-expiry-soon" : "pos-expiry-safe");
+
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <span class="pos-ltr">@item.Name</span>
+                                    </td>
+                                    <td class="text-muted">
+                                        <span class="pos-ltr">@(string.IsNullOrWhiteSpace(item.ActiveIngredient) ? "-" : item.ActiveIngredient)</span>
+                                    </td>
+                                    <td class="pos-nowrap fw-semibold">
+                                        <span class="pos-ltr">@item.Price.ToString("0.00")</span> @currencyLabel
+                                    </td>
+                                    <td class="pos-col-center pos-nowrap">
+                                        <span class="badge @(item.StockQuantity <= 0 ? "bg-danger" : (item.StockQuantity <= item.ReorderLevel ? "bg-warning text-dark" : "bg-success"))">
+                                            <span class="pos-ltr">@item.StockQuantity</span> @unitLabel
+                                        </span>
+                                    </td>
+                                    <td class="pos-nowrap">
+                                        <span class="pos-expiry-badge @expiryClass">
+                                            <span class="pos-ltr">@item.ExpiryDate.ToString("yyyy-MM-dd")</span>
+                                        </span>
+                                    </td>
+                                    <td class="pos-col-center pos-nowrap">
+                                        <span class="badge @(item.RequiresPrescription ? "bg-danger-subtle text-danger border border-danger-subtle" : "bg-info-subtle text-info-emphasis border border-info-subtle")">
+                                            @(item.RequiresPrescription ? (isAr ? "روشتة (Rx)" : "Rx") : (isAr ? "بدون روشتة (OTC)" : "OTC"))
+                                        </span>
+                                    </td>
+                                    <td class="@(isAr ? "text-start" : "text-end") pos-nowrap">
+                                        <a asp-controller="Sales" asp-action="Create" asp-route-medicineId="@item.Id" class="btn btn-sm btn-outline-success">
+                                            @(isAr ? "صرف / بيع" : "Dispense")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    @(isAr ? "لا توجد أدوية مطابقة للبحث." : "No medicines found.")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,221 @@
+﻿@model IEnumerable<Smart_Pharmacy_Management_System.Models.Medicine>
+
+@{
+    var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
+    var isAr = lang == "ar";
+    var searchString = ViewBag.SearchString as string ?? "";
+    var today = DateTime.Today;
+    var expiryThreshold = today.AddDays(30);
+    ViewData["Title"] = isAr ? "نظرة عامة على المخزون" : "Inventory Overview";
+
+    string GetDisplayBarcode(Smart_Pharmacy_Management_System.Models.Medicine med)
+    {
+        if (!string.IsNullOrWhiteSpace(med.Barcode))
+        {
+            return med.Barcode.Trim();
+        }
+
+        var base12 = (622000000000L + (med.Id > 0 ? med.Id : 1)).ToString("D12");
+        int sum = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            int digit = base12[i] - '0';
+            sum += (i % 2 == 0) ? digit : digit * 3;
+        }
+        int checkDigit = (10 - (sum % 10)) % 10;
+        return base12 + checkDigit;
+    }
+}
+
+<style>
+    .inv-table {
+        font-size: 0.86rem;
+        margin-bottom: 0;
+    }
+
+        .inv-table th,
+        .inv-table td {
+            vertical-align: middle;
+            padding: 0.68rem 0.6rem;
+        }
+
+    .inv-nowrap {
+        white-space: nowrap;
+    }
+
+    .inv-col-ltr {
+        direction: ltr;
+        text-align: left !important;
+    }
+
+    .inv-col-center {
+        text-align: center !important;
+    }
+
+    .inv-barcode {
+        font-family: Consolas, Monaco, "Courier New", monospace;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .inv-expiry-badge {
+        font-weight: 700;
+        border-radius: 6px;
+        padding: 0.18rem 0.45rem;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .inv-expiry-expired {
+        color: #dc3545 !important;
+        background-color: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.25);
+    }
+
+    .inv-expiry-soon {
+        color: #d97706 !important;
+        background-color: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .inv-expiry-safe {
+        color: #16a34a !important;
+        background-color: rgba(22, 163, 74, 0.1);
+        border: 1px solid rgba(22, 163, 74, 0.25);
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-0">@(isAr ? "نظرة عامة على المخزون" : "Inventory Overview")</h3>
+            <small class="text-muted">
+                @(isAr ? "متابعة كميات المخزون، حدود إعادة الطلب، وتشغيلات الأدوية" : "Monitor stock quantities, reorder levels, and medicine batches")
+            </small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="LowStock" class="btn btn-outline-warning text-dark inv-nowrap">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>@(isAr ? "تنبيهات النواقص" : "Low Stock")</span>
+            </a>
+            <a asp-action="ExpiryAlerts" class="btn btn-outline-danger inv-nowrap">
+                <i class="bi bi-calendar-x"></i>
+                <span>@(isAr ? "قرب انتهاء الصلاحية" : "Expiry Alerts")</span>
+            </a>
+            <a asp-controller="Medicines" asp-action="Create" class="btn btn-primary inv-nowrap">
+                <i class="bi bi-plus-lg"></i>
+                <span>@(isAr ? "إضافة دواء" : "Add Medicine")</span>
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2 px-3">
+            <form asp-action="Index" method="get" class="row g-2 align-items-center">
+                <div class="col-md-9">
+                    <input type="text" name="searchString" value="@searchString" class="form-control form-control-sm"
+                           placeholder="@(isAr ? "ابحث باسم الدواء، المادة الفعالة، أو الباركود..." : "Search by medicine name, barcode, or active ingredient...")" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-primary w-100 inv-nowrap">@(isAr ? "بحث" : "Search")</button>
+                    @if (!string.IsNullOrWhiteSpace(searchString))
+                    {
+                        <a asp-action="Index" class="btn btn-sm btn-outline-secondary inv-nowrap">@(isAr ? "إعادة ضبط" : "Reset")</a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover inv-table">
+                    <thead class="table-light">
+                        <tr class="inv-nowrap">
+                            <th class="inv-col-ltr">@(isAr ? "اسم الدواء" : "Name")</th>
+                            <th class="inv-col-ltr">@(isAr ? "المادة الفعالة" : "Active Ingredient")</th>
+                            <th class="inv-col-ltr">@(isAr ? "الباركود" : "Barcode")</th>
+                            <th class="inv-col-center">@(isAr ? "المخزون" : "Stock")</th>
+                            <th class="inv-col-center">@(isAr ? "حد إعادة الطلب" : "Reorder Level")</th>
+                            <th class="inv-col-ltr">@(isAr ? "تاريخ الانتهاء" : "Expiry Date")</th>
+                            <th class="@(isAr ? "text-start" : "text-end")">@(isAr ? "التشغيلات" : "Batches")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                var isOut = item.StockQuantity <= 0;
+                                var isLow = !isOut && item.StockQuantity <= item.ReorderLevel;
+                                var isExpired = item.ExpiryDate.Date < today;
+                                var isExpiringSoon = !isExpired && item.ExpiryDate.Date <= expiryThreshold;
+                                var expiryClass = isExpired ? "inv-expiry-expired" : (isExpiringSoon ? "inv-expiry-soon" : "inv-expiry-safe");
+                                var expiryTitle = isAr
+                                    ? (isExpired ? "منتهي الصلاحية" : (isExpiringSoon ? "قرب انتهاء الصلاحية" : "صلاحية سارية"))
+                                    : (isExpired ? "Expired" : (isExpiringSoon ? "Expiring Soon" : "Valid"));
+                                var barcode = GetDisplayBarcode(item);
+
+                                <tr>
+                                    <td class="fw-semibold inv-col-ltr">@item.Name</td>
+                                    <td class="inv-col-ltr">@item.ActiveIngredient</td>
+                                    <td class="inv-col-ltr inv-barcode">@barcode</td>
+                                    <td class="inv-col-center inv-nowrap">
+                                        @if (isOut)
+                                        {
+                                            <span class="badge bg-danger">@item.StockQuantity</span>
+                                        }
+                                        else if (isLow)
+                                        {
+                                            <span class="badge bg-warning text-dark">@item.StockQuantity</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">@item.StockQuantity</span>
+                                        }
+                                    </td>
+                                    <td class="inv-col-center inv-nowrap">@item.ReorderLevel</td>
+                                    <td class="inv-col-ltr inv-nowrap">
+                                        <span class="inv-expiry-badge @expiryClass" title="@expiryTitle">
+                                            @item.ExpiryDate.ToString("yyyy-MM-dd")
+                                        </span>
+                                    </td>
+                                    <td class="@(isAr ? "text-start" : "text-end") inv-nowrap">
+                                        <a asp-action="Batches" asp-route-medicineId="@item.Id" class="btn btn-sm btn-outline-primary">
+                                            @(isAr ? "التشغيلات" : "Batches")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    @(isAr ? "لا توجد أدوية في المخزون." : "No medicines found in inventory.")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

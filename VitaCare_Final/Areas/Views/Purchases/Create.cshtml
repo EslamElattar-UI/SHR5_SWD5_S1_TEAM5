@@ -1,0 +1,271 @@
+﻿@model dynamic
+@using System.Globalization
+
+@{
+    var cookieLang = Context.Request.Cookies["PharmaLang"]?.Trim().ToLowerInvariant();
+    var isAr = !string.IsNullOrEmpty(cookieLang)
+        ? cookieLang.StartsWith("ar")
+        : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("ar", StringComparison.OrdinalIgnoreCase);
+
+    var defaultDate = DateTime.Today.ToString("yyyy-MM-dd");
+    var defaultExpiry = DateTime.Today.AddYears(1).ToString("yyyy-MM-dd");
+    ViewData["Title"] = isAr ? "فاتورة شراء جديدة" : "New Purchase";
+}
+
+<style>
+    .pur-ltr-input {
+        direction: ltr;
+        text-align: left;
+    }
+
+    .pur-items-table th,
+    .pur-items-table td {
+        vertical-align: middle;
+        padding: 0.55rem 0.45rem;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="mb-0">@(isAr ? "فاتورة شراء جديدة" : "New Purchase Invoice")</h3>
+            <small class="text-muted">
+                @(isAr ? "إضافة تشغيلات جديدة إلى المخزون وتحديث رصيد الأدوية تلقائياً" : "Record incoming medicine batches and automatically update stock")
+            </small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi @(isAr ? "bi-arrow-right" : "bi-arrow-left")"></i>
+            <span>@(isAr ? "العودة للفواتير" : "Back to Invoices")</span>
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div id="duplicateBatchAlert" class="alert alert-danger d-none" role="alert"></div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post" id="purchaseForm">
+                @Html.AntiForgeryToken()
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="alert alert-danger mb-3"></div>
+                }
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label for="InvoiceNumber" class="form-label fw-semibold">
+                            @(isAr ? "رقم الفاتورة" : "Invoice Number")
+                        </label>
+                        <input type="text" id="InvoiceNumber" name="InvoiceNumber" class="form-control pur-ltr-input" placeholder="e.g. INV-2026-001" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="SupplierId" class="form-label fw-semibold">
+                            @(isAr ? "المورد" : "Supplier")
+                        </label>
+                        <select id="SupplierId" name="SupplierId" asp-items="ViewBag.Suppliers" class="form-select pur-ltr-input">
+                            <option value="">@(isAr ? "-- اختر المورد --" : "-- Select Supplier --")</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="PurchaseDate" class="form-label fw-semibold">
+                            @(isAr ? "تاريخ الفاتورة" : "Purchase Date")
+                        </label>
+                        <input type="date" id="PurchaseDate" name="PurchaseDate" value="@defaultDate" class="form-control pur-ltr-input" />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">@(isAr ? "أصناف الفاتورة (التشغيلات)" : "Invoice Items (Batches)")</h5>
+                    <button type="button" id="addItemBtn" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>@(isAr ? "إضافة صنف" : "Add Item")</span>
+                    </button>
+                </div>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered pur-items-table" id="itemsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>@(isAr ? "الدواء" : "Medicine")</th>
+                                <th>@(isAr ? "رقم التشغيلة" : "Batch #")</th>
+                                <th>@(isAr ? "تاريخ الانتهاء" : "Expiry Date")</th>
+                                <th>@(isAr ? "الكمية" : "Quantity")</th>
+                                <th>@(isAr ? "سعر التكلفة" : "Unit Cost")</th>
+                                <th class="text-center" style="width: 60px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <select name="Items[0].MedicineId" asp-items="ViewBag.Medicines" class="form-select form-select-sm pur-ltr-input batch-med-select">
+                                        <option value="">@(isAr ? "-- اختر الدواء --" : "-- Select Medicine --")</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" name="Items[0].BatchNumber" class="form-control form-control-sm pur-ltr-input batch-num-input" placeholder="e.g. B-101" />
+                                </td>
+                                <td>
+                                    <input type="date" name="Items[0].ExpiryDate" value="@defaultExpiry" class="form-control form-control-sm pur-ltr-input" />
+                                </td>
+                                <td>
+                                    <input type="number" name="Items[0].Quantity" min="1" value="10" class="form-control form-control-sm pur-ltr-input" />
+                                </td>
+                                <td>
+                                    <input type="number" name="Items[0].UnitCost" step="0.01" min="0" value="0.00" class="form-control form-control-sm pur-ltr-input" />
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-row-btn" title="@(isAr ? "حذف" : "Remove")">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-secondary">@(isAr ? "إلغاء" : "Cancel")</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        <span>@(isAr ? "حفظ الفاتورة" : "Save Purchase")</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const addBtn = document.getElementById("addItemBtn");
+            const form = document.getElementById("purchaseForm");
+            const tbody = document.querySelector("#itemsTable tbody");
+            const alertBox = document.getElementById("duplicateBatchAlert");
+            if (!addBtn || !tbody || !form) return;
+
+            const duplicateMsg = "@(isAr ? "لا يمكن إضافة نفس الدواء بنفس رقم الباتش (Batch) أكثر من مرة في نفس الفاتورة." : "Cannot add the same medicine with the same batch number more than once in the same invoice.")";
+
+            function reindexRows() {
+                tbody.querySelectorAll("tr").forEach((row, idx) => {
+                    row.querySelectorAll("select, input").forEach(el => {
+                        const name = el.getAttribute("name");
+                        if (name) {
+                            el.setAttribute("name", name.replace(/\[\d+\]/, `[${idx}]`));
+                        }
+                    });
+                });
+            }
+
+            function hideAlert() {
+                if (alertBox) {
+                    alertBox.classList.add("d-none");
+                    alertBox.textContent = "";
+                }
+            }
+
+            function showAlert(message) {
+                if (alertBox) {
+                    alertBox.textContent = message;
+                    alertBox.classList.remove("d-none");
+                    alertBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }
+            }
+
+            function checkDuplicateMedicineBatch() {
+                const rows = Array.from(tbody.querySelectorAll("tr"));
+                const seen = new Map();
+                let foundDuplicate = false;
+
+                rows.forEach(row => {
+                    const medSelect = row.querySelector('select[name*="MedicineId"]');
+                    const batchInput = row.querySelector('input[name*="BatchNumber"]');
+                    medSelect?.classList.remove("is-invalid");
+                    batchInput?.classList.remove("is-invalid");
+
+                    const medId = medSelect?.value?.trim() || "";
+                    const batchNo = batchInput?.value?.trim().toLowerCase() || "";
+
+                    if (medId && batchNo) {
+                        const key = `${medId}::${batchNo}`;
+                        if (seen.has(key)) {
+                            foundDuplicate = true;
+                            medSelect?.classList.add("is-invalid");
+                            batchInput?.classList.add("is-invalid");
+                            seen.get(key).medSelect?.classList.add("is-invalid");
+                            seen.get(key).batchInput?.classList.add("is-invalid");
+                        } else {
+                            seen.set(key, { medSelect, batchInput });
+                        }
+                    }
+                });
+
+                if (foundDuplicate) {
+                    showAlert(duplicateMsg);
+                } else {
+                    hideAlert();
+                }
+
+                return !foundDuplicate;
+            }
+
+            addBtn.addEventListener("click", function () {
+                const firstRow = tbody.querySelector("tr");
+                const newRow = firstRow.cloneNode(true);
+
+                newRow.querySelectorAll("select, input").forEach(el => {
+                    el.classList.remove("is-invalid");
+                    if (el.tagName === "SELECT") {
+                        el.selectedIndex = 0;
+                    } else if (el.type === "number") {
+                        el.value = el.name.includes("Quantity") ? "1" : "0.00";
+                    } else if (el.type === "text") {
+                        el.value = "";
+                    }
+                });
+
+                tbody.appendChild(newRow);
+                reindexRows();
+            });
+
+            tbody.addEventListener("click", function (e) {
+                const btn = e.target.closest(".remove-row-btn");
+                if (!btn) return;
+                const rows = tbody.querySelectorAll("tr");
+                if (rows.length > 1) {
+                    btn.closest("tr").remove();
+                    reindexRows();
+                    checkDuplicateMedicineBatch();
+                }
+            });
+
+            tbody.addEventListener("change", function (e) {
+                if (e.target.matches('select[name*="MedicineId"], input[name*="BatchNumber"]')) {
+                    checkDuplicateMedicineBatch();
+                }
+            });
+
+            tbody.addEventListener("input", function (e) {
+                if (e.target.matches('input[name*="BatchNumber"]')) {
+                    checkDuplicateMedicineBatch();
+                }
+            });
+
+            form.addEventListener("submit", function (e) {
+                if (!checkDuplicateMedicineBatch()) {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
+}
