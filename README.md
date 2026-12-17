@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./banner.svg" alt="VitaCare Banner" width="100%" />
+  <img src="./Vitacare.svg" alt="VitaCare Banner" width="100%" />
 </div>
 
 <h1 align="center">💊 نظام فيتا كير لإدارة الصيدليات الذكي (VitaCare)</h1>
