@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="55%" stop-color="#0f2f3f" />
+      <stop offset="100%" stop-color="#0c4a6e" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  
+  <rect width="1200" height="320" rx="18" fill="url(#bgGrad)" />
+
+  
+  <path d="M 35 70 L 35 35 L 70 35" stroke="#2dd4bf" stroke-width="2.5" fill="none" opacity="0.6" />
+  <path d="M 1130 35 L 1165 35 L 1165 70" stroke="#38bdf8" stroke-width="2.5" fill="none" opacity="0.6" />
+  <path d="M 35 250 L 35 285 L 70 285" stroke="#2dd4bf" stroke-width="2.5" fill="none" opacity="0.6" />
+  <path d="M 1130 285 L 1165 285 L 1165 250" stroke="#38bdf8" stroke-width="2.5" fill="none" opacity="0.6" />
+
+  
+  <path d="M 0 185 L 260 185 L 290 155 L 320 215 L 350 115 L 385 235 L 415 185 L 785 185 L 815 150 L 845 220 L 875 125 L 910 230 L 940 185 L 1200 185" stroke="url(#accentGrad)" stroke-width="3" fill="none" opacity="0.55" filter="url(#glow)" />
+
+  
+  <rect x="65" y="42" width="230" height="34" rx="17" fill="#0d9488" fill-opacity="0.18" stroke="#2dd4bf" stroke-width="1" />
+  <text x="180" y="64" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#99f6e4" text-anchor="middle">
+    DEPI • Full Stack .NET Track
+  </text>
+
+  
+  <rect x="915" y="42" width="220" height="34" rx="17" fill="#0284c7" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1" />
+  <text x="1025" y="64" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#bae6fd" text-anchor="middle">
+    Graduation Project 2026
+  </text>
+
+  
+  <text x="600" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2">
+    VitaCare • فيتا كير
+  </text>
+
+  
+  <text x="600" y="205" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="500" fill="#cbd5e1" text-anchor="middle" letter-spacing="4">
+    SMART PHARMACY MANAGEMENT SYSTEM
+  </text>
+
+  
+  <text x="600" y="258" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#5eead4" text-anchor="middle">
+    FEFO Batch Dispensing  •  ASP.NET Core MVC  •  SQL Server  •  Identity Security
+  </text>
+</svg>
