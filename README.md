@@ -333,18 +333,18 @@
 
 * **المشروع:** VitaCare — Smart Pharmacy Management System
 * **المبادرة / التراك:** DEPI — Full Stack .NET Track | ITC
-* **المشرف:** `[Supervisor Name]`
+* **المشرف:** `[Eng.Ibrahim Abd Al Hameed]`
 * **أعضاء الفريق:**
-  1. `[Member 1 Name]` — `[Role]`
-  2. `[Member 2 Name]` — `[Role]`
-  3. `[Member 3 Name]` — `[Role]`
-  4. `[Member 4 Name]` — `[Role]`
-  5. `[Member 5 Name]` — `[Role]`
+  1. `[Eslam Mohammad Fathy]` — `[Leader & Analyst & Dashboard & Medicines]`
+  2. `[Marwan Gomaa]` — `[Inventory and FEFO]`
+  3. `[Abd Al-Rahman Ayman Hassan]` — `[Point Of Sales (POS)]`
+  4. `[Hana Wael]` — `[Purchases]`
+  5. `[Mariam Mohammad]` — `[UI & Reports]`
 
 ### روابط التسليم المطلوبة
 
-* **مستودع الكود (`GitHub Repository`):** `[GitHub Repo URL]`
-* **الفيديو التعريفي (3 دقائق - MP4 1080p):** `[Video Link - Google Drive / YouTube]`
-* **الإنفوجرافيك (16:9):** `[Infographic Link - Google Drive]`
-* **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[Presentation Link]`
-* **كتيب المشروع (`Project Booklet PDF`):** `[PDF Booklet Link]`
+* **مستودع الكود (`GitHub Repository`):** `[https://github.com/EslamElattar-UI/SHR5_SWD5_S1_TEAM5/tree/main/VitaCare_Final]`
+* **الفيديو التعريفي (3 دقائق - MP4 1080p):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
+* **الإنفوجرافيك (16:9):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
+* **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
+* **كتيب المشروع (`Project Booklet PDF`):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
