@@ -1,4 +1,4 @@
-﻿@using Smart_Pharmacy_Management_System.Services
+@using Smart_Pharmacy_Management_System.Services
 @inject LanguageService LangService
 @{
     var lang = Context.Request.Cookies["PharmaLang"] == "ar" ? "ar" : "en";
@@ -6,8 +6,26 @@
     var brandTitle = lang == "ar" ? "فيتا كير" : "VitaCare";
     var brandSub = lang == "ar" ? "نظام إدارة الصيدليات الذكي" : "Smart Pharmacy Suite";
 
+    var isAuthenticated = User?.Identity?.IsAuthenticated == true;
+
+    var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var requestPath = Context.Request.Path.Value?.ToLowerInvariant() ?? "";
+
+    var isAuthPage =
+        (currentArea.Equals("Identity", StringComparison.OrdinalIgnoreCase) &&
+         (currentPage.EndsWith("/Account/Login", StringComparison.OrdinalIgnoreCase) ||
+          currentPage.EndsWith("/Account/Register", StringComparison.OrdinalIgnoreCase))) ||
+        requestPath.Contains("/identity/account/login") ||
+        requestPath.Contains("/identity/account/register") ||
+        requestPath.Contains("/account/login") ||
+        requestPath.Contains("/account/register") ||
+        requestPath.Contains("accessgateway") ||
+        currentController.Equals("AccessGateway", StringComparison.OrdinalIgnoreCase);
+
+    var hideChrome = !isAuthenticated || isAuthPage || (ViewData["HideChrome"] as bool? == true);
 
     bool isHomeActive = currentController.Equals("Home", StringComparison.OrdinalIgnoreCase)
                         && !currentAction.Equals("Privacy", StringComparison.OrdinalIgnoreCase);
@@ -218,7 +236,6 @@
             vertical-align: middle;
         }
 
-        /* تنسيق موحد لكل رسائل النجاح في المشروع */
         .alert.alert-success {
             display: flex;
             align-items: center;
@@ -242,188 +259,210 @@
             color: #75b798;
             border-color: rgba(117, 183, 152, 0.3);
         }
+
+        .badge.vc-zero-stock,
+        .badge.bg-danger.vc-zero-stock,
+        span.vc-zero-stock {
+            background-color: #fee2e2 !important;
+            color: #b91c1c !important;
+            border: 1px solid #fecaca !important;
+        }
+
+        [data-pharma-theme="dark"] .badge.vc-zero-stock,
+        [data-pharma-theme="dark"] .badge.bg-danger.vc-zero-stock,
+        [data-pharma-theme="dark"] span.vc-zero-stock {
+            background-color: rgba(239, 68, 68, 0.22) !important;
+            color: #fca5a5 !important;
+            border-color: rgba(248, 113, 113, 0.4) !important;
+        }
     </style>
 </head>
-<body class="pharma-body d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-lg pharma-navbar">
-            <div class="container-fluid px-lg-4">
-                <a class="navbar-brand pharma-brand d-flex align-items-center gap-2 me-2" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="pharma-logo-badge">
-                        <i class="bi bi-capsule-pill"></i>
-                    </span>
-                    <div>
-                        <span class="brand-title d-block">@brandTitle</span>
-                        <span class="brand-sub d-block">@brandSub</span>
-                    </div>
-                </a>
+<body class="@(hideChrome ? "" : "pharma-body") d-flex flex-column min-vh-100" data-hide-chrome="@(hideChrome ? "1" : "0")">
+    @if (!hideChrome)
+    {
+        <header>
+            <nav class="navbar navbar-expand-lg pharma-navbar">
+                <div class="container-fluid px-lg-4">
+                    <a class="navbar-brand pharma-brand d-flex align-items-center gap-2 me-2" asp-area="" asp-controller="Home" asp-action="Index">
+                        <span class="pharma-logo-badge">
+                            <i class="bi bi-capsule-pill"></i>
+                        </span>
+                        <div>
+                            <span class="brand-title d-block">@brandTitle</span>
+                            <span class="brand-sub d-block">@brandSub</span>
+                        </div>
+                    </a>
 
-                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainPharmaNav"
-                        aria-controls="mainPharmaNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainPharmaNav"
+                            aria-controls="mainPharmaNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
 
-                <div class="collapse navbar-collapse" id="mainPharmaNav">
-                    <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-1 my-2 my-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link pharma-nav-link @(isHomeActive ? "pharma-nav-active" : "")" asp-area="" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-grid-1x2 me-1"></i>
-                                <span>@LangService.Get("NavDashboard", lang)</span>
-                            </a>
-                        </li>
+                    <div class="collapse navbar-collapse" id="mainPharmaNav">
+                        <ul class="navbar-nav mx-lg-auto align-items-lg-center gap-lg-1 my-2 my-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link pharma-nav-link @(isHomeActive ? "pharma-nav-active" : "")" asp-area="" asp-controller="Home" asp-action="Index">
+                                    <i class="bi bi-grid-1x2 me-1"></i>
+                                    <span>@LangService.Get("NavDashboard", lang)</span>
+                                </a>
+                            </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link pharma-nav-link dropdown-toggle @(isMedicinesActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-capsule me-1"></i>
-                                <span>@(lang == "ar" ? "الأدوية" : "Medicines")</span>
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Medicines", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Medicines" asp-action="Index">@(lang == "ar" ? "قائمة الأدوية" : "All Medicines")</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Medicines", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Medicines" asp-action="Create">@(lang == "ar" ? "إضافة دواء" : "Add Medicine")</a>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Categories", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Categories" asp-action="Index">@(lang == "ar" ? "التصنيفات" : "Categories")</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Suppliers", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Suppliers" asp-action="Index">@(lang == "ar" ? "الموردون" : "Suppliers")</a>
-                                </li>
-                            </ul>
-                        </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link pharma-nav-link dropdown-toggle @(isMedicinesActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-capsule me-1"></i>
+                                    <span>@(lang == "ar" ? "الأدوية" : "Medicines")</span>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Medicines", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Medicines" asp-action="Index">@(lang == "ar" ? "قائمة الأدوية" : "All Medicines")</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Medicines", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Medicines" asp-action="Create">@(lang == "ar" ? "إضافة دواء" : "Add Medicine")</a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Categories", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Categories" asp-action="Index">@(lang == "ar" ? "التصنيفات" : "Categories")</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Suppliers", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Suppliers" asp-action="Index">@(lang == "ar" ? "الموردون" : "Suppliers")</a>
+                                    </li>
+                                </ul>
+                            </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link pharma-nav-link dropdown-toggle @(isInventoryActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-boxes me-1"></i>
-                                <span>@LangService.Get("NavInventory", lang)</span>
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li>
-                                    <a class="dropdown-item @(isInventoryActive && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Inventory" asp-action="Index">@(lang == "ar" ? "نظرة عامة على المخزون" : "Inventory Overview")</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item @(isInventoryActive && currentAction.Equals("LowStock", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Inventory" asp-action="LowStock">@(lang == "ar" ? "تنبيهات النواقص" : "Low Stock Alerts")</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item @(isInventoryActive && currentAction.Equals("ExpiryAlerts", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Inventory" asp-action="ExpiryAlerts">@(lang == "ar" ? "قرب انتهاء الصلاحية" : "Expiry Alerts")</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item @(isInventoryActive && (currentAction.Equals("Batches", StringComparison.OrdinalIgnoreCase) || currentAction.Equals("CreateBatch", StringComparison.OrdinalIgnoreCase) || currentAction.Equals("EditBatch", StringComparison.OrdinalIgnoreCase)) ? "active" : "")"
-                                       asp-controller="Inventory" asp-action="Batches">@(lang == "ar" ? "التشغيلات (Batches)" : "Batches")</a>
-                                </li>
-                            </ul>
-                        </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link pharma-nav-link dropdown-toggle @(isInventoryActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-boxes me-1"></i>
+                                    <span>@LangService.Get("NavInventory", lang)</span>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item @(isInventoryActive && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Inventory" asp-action="Index">@(lang == "ar" ? "نظرة عامة على المخزون" : "Inventory Overview")</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(isInventoryActive && currentAction.Equals("LowStock", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Inventory" asp-action="LowStock">@(lang == "ar" ? "تنبيهات النواقص" : "Low Stock Alerts")</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(isInventoryActive && currentAction.Equals("ExpiryAlerts", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Inventory" asp-action="ExpiryAlerts">@(lang == "ar" ? "قرب انتهاء الصلاحية" : "Expiry Alerts")</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(isInventoryActive && (currentAction.Equals("Batches", StringComparison.OrdinalIgnoreCase) || currentAction.Equals("CreateBatch", StringComparison.OrdinalIgnoreCase) || currentAction.Equals("EditBatch", StringComparison.OrdinalIgnoreCase)) ? "active" : "")"
+                                           asp-controller="Inventory" asp-action="Batches">@(lang == "ar" ? "التشغيلات (Batches)" : "Batches")</a>
+                                    </li>
+                                </ul>
+                            </li>
 
-                        <li class="nav-item dropdown">
-                            <a class="nav-link pharma-nav-link dropdown-toggle @(isCommerceActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-cart-check me-1"></i>
-                                <span>@(lang == "ar" ? "المشتريات والمبيعات" : "Purchases & POS")</span>
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Purchases", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Purchases" asp-action="Index">@(lang == "ar" ? "فواتير المشتريات" : "Purchase Invoices")</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Purchases", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Purchases" asp-action="Create">@(lang == "ar" ? "فاتورة شراء جديدة" : "New Purchase")</a>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Sales", StringComparison.OrdinalIgnoreCase) && !currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Sales" asp-action="Index">@(lang == "ar" ? "فواتير المبيعات" : "Sales Invoices")</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Pos", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Pos" asp-action="Index">@(lang == "ar" ? "نقطة البيع (POS)" : "POS")</a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item @(currentController.Equals("Sales", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
-                                       asp-controller="Sales" asp-action="Create">@(lang == "ar" ? "بيع بالـ FEFO" : "FEFO Sale")</a>
-                                </li>
-                            </ul>
-                        </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link pharma-nav-link dropdown-toggle @(isCommerceActive ? "pharma-nav-active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-cart-check me-1"></i>
+                                    <span>@(lang == "ar" ? "المشتريات والمبيعات" : "Purchases & POS")</span>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Purchases", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Purchases" asp-action="Index">@(lang == "ar" ? "فواتير المشتريات" : "Purchase Invoices")</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Purchases", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Purchases" asp-action="Create">@(lang == "ar" ? "فاتورة شراء جديدة" : "New Purchase")</a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Sales", StringComparison.OrdinalIgnoreCase) && !currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Sales" asp-action="Index">@(lang == "ar" ? "فواتير المبيعات" : "Sales Invoices")</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Pos", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Pos" asp-action="Index">@(lang == "ar" ? "نقطة البيع (POS)" : "POS")</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(currentController.Equals("Sales", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Create", StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                           asp-controller="Sales" asp-action="Create">@(lang == "ar" ? "بيع بالـ FEFO" : "FEFO Sale")</a>
+                                    </li>
+                                </ul>
+                            </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link pharma-nav-link @(isPrivacyActive ? "pharma-nav-active" : "")" asp-area="" asp-controller="Home" asp-action="Privacy">
-                                <i class="bi bi-file-lock2 me-1"></i>
-                                <span>@LangService.Get("NavPrivacy", lang)</span>
-                            </a>
-                        </li>
-                    </ul>
+                            <li class="nav-item">
+                                <a class="nav-link pharma-nav-link @(isPrivacyActive ? "pharma-nav-active" : "")" asp-area="" asp-controller="Home" asp-action="Privacy">
+                                    <i class="bi bi-file-lock2 me-1"></i>
+                                    <span>@LangService.Get("NavPrivacy", lang)</span>
+                                </a>
+                            </li>
+                        </ul>
 
-                    <div class="pharma-actions d-flex align-items-center gap-2 mt-2 mt-lg-0">
-                        <button type="button" id="themeToggleBtn" class="pharma-switch-btn pharma-theme-icon-btn"
-                                title="@(lang == "ar" ? "تبديل الوضع الليلي / النهاري" : "Toggle Light / Dark Mode")"
-                                aria-label="Toggle Theme">
-                            <i id="themeToggleIcon" class="bi bi-moon-stars-fill"></i>
-                        </button>
+                        <div class="pharma-actions d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                            <button type="button" id="themeToggleBtn" class="pharma-switch-btn pharma-theme-icon-btn"
+                                    title="@(lang == "ar" ? "تبديل الوضع الليلي / النهاري" : "Toggle Light / Dark Mode")"
+                                    aria-label="Toggle Theme">
+                                <i id="themeToggleIcon" class="bi bi-moon-stars-fill"></i>
+                            </button>
 
-                        <form asp-controller="Home" asp-action="SetLanguage" method="post" class="m-0">
-                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
-                            @if (lang == "ar")
-                            {
-                                <button type="submit" name="culture" value="en" class="pharma-switch-btn" title="Switch to English">
-                                    <i class="bi bi-translate"></i>
-                                    <span>EN</span>
-                                </button>
-                            }
-                            else
-                            {
-                                <button type="submit" name="culture" value="ar" class="pharma-switch-btn" title="التبديل إلى العربية">
-                                    <i class="bi bi-translate"></i>
-                                    <span>عربي</span>
-                                </button>
-                            }
-                        </form>
+                            <form asp-controller="Home" asp-action="SetLanguage" method="post" class="m-0">
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                @if (lang == "ar")
+                                {
+                                    <button type="submit" name="culture" value="en" class="pharma-switch-btn" title="Switch to English">
+                                        <i class="bi bi-translate"></i>
+                                        <span>EN</span>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" name="culture" value="ar" class="pharma-switch-btn" title="التبديل إلى العربية">
+                                        <i class="bi bi-translate"></i>
+                                        <span>عربي</span>
+                                    </button>
+                                }
+                            </form>
 
-                        <div class="d-flex align-items-center">
-                            <partial name="_LoginPartial" />
+                            <div class="d-flex align-items-center">
+                                <partial name="_LoginPartial" />
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </nav>
-    </header>
+            </nav>
+        </header>
+    }
 
-    <main role="main" class="flex-grow-1 pb-5">
+    <main role="main" class="flex-grow-1 @(hideChrome ? "py-4" : "pb-5")">
         @RenderBody()
     </main>
 
-    <footer class="pharma-footer mt-auto">
-        <div class="container py-4">
-            <div class="row align-items-center gy-3">
-                <div class="col-md-6">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-heart-pulse-fill text-teal"></i>
-                        <span class="fw-semibold">
-                            @(lang == "ar" ? "نظام فيتا كير الذكي لإدارة الصيدليات" : "VitaCare Smart Pharmacy Management System")
-                        </span>
+    @if (!hideChrome)
+    {
+        <footer class="pharma-footer mt-auto">
+            <div class="container py-4">
+                <div class="row align-items-center gy-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-heart-pulse-fill text-teal"></i>
+                            <span class="fw-semibold">
+                                @(lang == "ar" ? "نظام فيتا كير الذكي لإدارة الصيدليات" : "VitaCare Smart Pharmacy Management System")
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-0 mt-1">
+                            @(lang == "ar"
+                                ? "دقة في متابعة المخزون الطبي، أمان في صرف الأدوية، وتشغيل متكامل للصيدلية."
+                                : "Clinical inventory precision, safe dispensing workflows, and real-time pharmacy operations.")
+                        </p>
                     </div>
-                    <p class="text-muted small mb-0 mt-1">
-                        @(lang == "ar"
-                            ? "دقة في متابعة المخزون الطبي، أمان في صرف الأدوية، وتشغيل متكامل للصيدلية."
-                            : "Clinical inventory precision, safe dispensing workflows, and real-time pharmacy operations.")
-                    </p>
-                </div>
-                <div class="col-md-6 text-md-end small text-muted">
-                    <span>&copy; 2026 @brandTitle</span> &middot;
-                    <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-teal fw-medium">
-                        @LangService.Get("NavPrivacy", lang)
-                    </a>
+                    <div class="col-md-6 text-md-end small text-muted">
+                        <span>&copy; 2026 @brandTitle</span> &middot;
+                        <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-teal fw-medium">
+                            @LangService.Get("NavPrivacy", lang)
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
-    </footer>
+        </footer>
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -435,6 +474,10 @@
             const isAr = (document.documentElement.lang || "").toLowerCase().startsWith("ar");
 
             function syncNavbarOffset() {
+                if (document.body.dataset.hideChrome === "1") {
+                    document.body.style.paddingTop = "0px";
+                    return;
+                }
                 const nav = document.querySelector(".pharma-navbar");
                 if (!nav) return;
                 document.body.style.paddingTop = (nav.offsetHeight + 8) + "px";
@@ -456,19 +499,45 @@
                 });
             }
 
+            function highlightZeroStockBadges() {
+                const zeroRx = /^\s*0\s*(units?|unit|وحدة|وحدات)\s*$/i;
+                document.querySelectorAll(".badge, span, td").forEach(el => {
+                    if (el.children.length > 0) return;
+                    const text = (el.textContent || "").trim();
+                    if (!zeroRx.test(text)) return;
+
+                    el.classList.remove(
+                        "bg-warning",
+                        "text-bg-warning",
+                        "badge-warning",
+                        "text-dark",
+                        "alert-warning",
+                        "table-warning"
+                    );
+                    el.classList.add("bg-danger", "text-white", "vc-zero-stock");
+                    el.style.removeProperty("background-color");
+                    el.style.removeProperty("color");
+                });
+            }
+
             syncNavbarOffset();
             enhanceSuccessAlerts();
+            highlightZeroStockBadges();
 
             if (typeof MutationObserver !== "undefined" && document.body) {
                 const vcObserver = new MutationObserver(() => {
                     enhanceSuccessAlerts();
+                    highlightZeroStockBadges();
                     syncNavbarOffset();
                 });
                 vcObserver.observe(document.body, { childList: true, subtree: true });
             }
 
             window.addEventListener("resize", syncNavbarOffset);
-            document.addEventListener("DOMContentLoaded", enhanceSuccessAlerts);
+            document.addEventListener("DOMContentLoaded", () => {
+                enhanceSuccessAlerts();
+                highlightZeroStockBadges();
+            });
 
             const collapseEl = document.getElementById("mainPharmaNav");
             if (collapseEl) {
