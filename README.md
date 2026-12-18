@@ -259,32 +259,31 @@
    <a id="screenshots"></a>
 ## 📸 لقطات وصور من المشروع (Screenshots & UI Showcase)
 
-ارفع صور الشاشات داخل مجلد منظم في المستودع (مثل `docs/screenshots/`) ثم استبدل المسارات التالية بالأسماء الفعلية للصور المرفوعة:
-
 ### الشاشات التشغيلية والمخزنية
+* **لوحة التحكم الرئيسية (Dashboard):** تعرض ملخص العمليات والمخزون والتنبيهات بهوية VitaCare.
+  ![Dashboard](Docs/Dashboard.jpeg)
 
-* **لوحة التحكم الرئيسية (`Dashboard`):** تعرض ملخص العمليات والمخزون والتنبيهات بهوية **VitaCare**.
+* **الأدوية (Medicines):** تعرض كتالوج الأدوية والبيانات الأساسية لكل صنف.
+  ![Medicines](Docs/Medicines.jpeg)
 
-  `![Dashboard](docs/screenshots/dashboard.png)`
+* **التشغيلات (Batches):** توضح إدارة التشغيلات وتواريخ الصلاحية والكميات.
+  ![Batches](Docs/Batches.jpeg)
 
-* **إدارة الأدوية والتشغيلات وصرف FEFO (`Medicines & FEFO Batches`):** توضح إدارة الأدوية والتشغيلات وتواريخ الصلاحية والكميات المتاحة (`StockQuantity > 0`) وتطبيق **FEFO**.
+* **إدارة التشغيلات وصرف FEFO:** توضح تطبيق قاعدة `First-Expired, First-Out` وفلترة `StockQuantity > 0`.
+  ![FEFO Dispensing](Docs/Fefo.jpeg)
 
-  `![Medicines and FEFO Batches](docs/screenshots/batches-fefo.png)`
+* **تنبيهات النواقص (Low Stock):** تعرض الأصناف منخفضة الرصيد أو التي وصلت إلى 0 وحدة.
+  ![Low Stocks](Docs/Low%20Stocks.jpeg)
 
-* **المبيعات والمشتريات والفواتير (`Sales, Purchases & Invoices`):** تستعرض تسجيل المشتريات والمبيعات وإصدار الفواتير وتحديث أرصدة المخزون.
-
-  `![Sales and Invoices](docs/screenshots/sales-invoices.png)`
+* **نقطة البيع والمبيعات (POS):** تستعرض إتمام البيع وإصدار الفواتير وتحديث أرصدة المخزون.
+  ![POS](Docs/Pos.jpeg)
 
 ### إدارة الحساب واللغات والأوضاع البصرية
+* **إدارة الحساب والملف الشخصي (Profile / Account Manage):** تُظهر إعدادات الحساب بنفس تصميم النظام.
+  ![Profile](Docs/Profile.jpeg)
 
-* **إدارة الحساب والأمان (`Identity / Account Manage`):** تُظهر تخصيص صفحات `Index` و`Email` (مع التحقق بكلمة المرور الحالية) و`ChangePassword` و`TwoFactorAuthentication` و`PersonalData` بنفس تصميم النظام.
-
-  `![Account Management](docs/screenshots/account-manage.png)`
-
-* **اللغات والاتجاه والأوضاع البصرية (`RTL / LTR & Dark / Light Mode`):** تُظهر التبديل بين العربية (`RTL`) والإنجليزية (`LTR`) وبين الوضع الليلي والنهاري عبر الصفحات.
-
-  `![RTL LTR and Theme Modes](docs/screenshots/themes-rtl-ltr.png)`
-
+* **لقطة إضافية للواجهة / الثيم:**
+  ![UI Showcase](Docs/WhatsApp%20Image%202026-12-18%20at%201.40.23%20PM.jpeg)
 ---
 
 <a id="challenges-solutions"></a>
