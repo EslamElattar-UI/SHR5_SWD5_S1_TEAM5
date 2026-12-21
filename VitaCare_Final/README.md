@@ -340,11 +340,15 @@
   3. `[Abd Al-Rahman Ayman Hassan]` — `[Point Of Sales (POS)]`
   4. `[Hana Wael]` — `[Purchases]`
   5. `[Mariam Mohammad]` — `[UI & Reports & Dashboard]`
+     
+<div dir="rtl">
 
-### روابط التسليم المطلوبة
+## روابط التسليم المطلوبة
 
-* **مستودع الكود (`GitHub Repository`):** `[https://github.com/EslamElattar-UI/SHR5_SWD5_S1_TEAM5/tree/main/VitaCare_Final]`
-* **الفيديو التعريفي (3 دقائق - MP4 1080p):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
-* **الإنفوجرافيك (16:9):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
-* **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
-* **كتيب المشروع (`Project Booklet PDF`):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
+- **مستودع الكود:** [GitHub Repository](https://github.com/EslamElattar-UI/SHR5_SWD5_S1_TEAM5/tree/main/VitaCare_Final)
+- **الفيديو التعريفي (3 دقائق - MP4 1080p):** [فتح مجلد Drive](https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing)
+- **الإنفوجرافيك (16:9):** [فتح مجلد Drive](https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing)
+- **العرض التقديمي (PDF + Presentation):** [فتح مجلد Drive](https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing)
+- **كتيب المشروع (Project Booklet PDF):** [فتح مجلد Drive](https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing)
+
+</div>
