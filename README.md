@@ -335,11 +335,11 @@
 * **المبادرة / التراك:** DEPI — Full Stack .NET Track | ITC
 * **المشرف:** `[Eng.Ibrahim Abd Al Hameed]`
 * **أعضاء الفريق:**
-  1. `[Eslam Mohammad Fathy]` — `[Leader & Analyst & Dashboard & Medicines]`
+  1. `[Eslam Mohammad Fathy]` — `[Leader & Analyst & Sales & Medicines]`
   2. `[Marwan Gomaa]` — `[Inventory and FEFO]`
   3. `[Abd Al-Rahman Ayman Hassan]` — `[Point Of Sales (POS)]`
   4. `[Hana Wael]` — `[Purchases]`
-  5. `[Mariam Mohammad]` — `[UI & Reports]`
+  5. `[Mariam Mohammad]` — `[UI & Reports & Dashboard]`
 
 ### روابط التسليم المطلوبة
 
