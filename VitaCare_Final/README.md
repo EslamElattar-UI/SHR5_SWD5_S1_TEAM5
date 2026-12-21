@@ -254,37 +254,38 @@
    ```bash
    git clone [YOUR_GITHUB_REPOSITORY_URL]
    cd [YOUR_PROJECT_FOLDER]PDF Booklet Link]
+   ```
+   
 
 
    <a id="screenshots"></a>
 ## 📸 لقطات وصور من المشروع (Screenshots & UI Showcase)
 
-ارفع صور الشاشات داخل مجلد منظم في المستودع (مثل `docs/screenshots/`) ثم استبدل المسارات التالية بالأسماء الفعلية للصور المرفوعة:
-
 ### الشاشات التشغيلية والمخزنية
+* **لوحة التحكم الرئيسية (Dashboard):** تعرض ملخص العمليات والمخزون والتنبيهات بهوية VitaCare.
+  ![Dashboard](Docs/Dashboard.jpeg)
 
-* **لوحة التحكم الرئيسية (`Dashboard`):** تعرض ملخص العمليات والمخزون والتنبيهات بهوية **VitaCare**.
+* **الأدوية (Medicines):** تعرض كتالوج الأدوية والبيانات الأساسية لكل صنف.
+  ![Medicines](Docs/Medicines.jpeg)
 
-  `![Dashboard](docs/screenshots/dashboard.png)`
+* **التشغيلات (Batches):** توضح إدارة التشغيلات وتواريخ الصلاحية والكميات.
+  ![Batches](Docs/Batches.jpeg)
 
-* **إدارة الأدوية والتشغيلات وصرف FEFO (`Medicines & FEFO Batches`):** توضح إدارة الأدوية والتشغيلات وتواريخ الصلاحية والكميات المتاحة (`StockQuantity > 0`) وتطبيق **FEFO**.
+* **إدارة التشغيلات وصرف FEFO:** توضح تطبيق قاعدة `First-Expired, First-Out` وفلترة `StockQuantity > 0`.
+  ![FEFO Dispensing](Docs/Fefo.jpeg)
 
-  `![Medicines and FEFO Batches](docs/screenshots/batches-fefo.png)`
+* **تنبيهات النواقص (Low Stock):** تعرض الأصناف منخفضة الرصيد أو التي وصلت إلى 0 وحدة.
+  ![Low Stocks](Docs/Low%20Stocks.jpeg)
 
-* **المبيعات والمشتريات والفواتير (`Sales, Purchases & Invoices`):** تستعرض تسجيل المشتريات والمبيعات وإصدار الفواتير وتحديث أرصدة المخزون.
-
-  `![Sales and Invoices](docs/screenshots/sales-invoices.png)`
+* **نقطة البيع والمبيعات (POS):** تستعرض إتمام البيع وإصدار الفواتير وتحديث أرصدة المخزون.
+  ![POS](Docs/Pos.jpeg)
 
 ### إدارة الحساب واللغات والأوضاع البصرية
+* **إدارة الحساب والملف الشخصي (Profile / Account Manage):** تُظهر إعدادات الحساب بنفس تصميم النظام.
+  ![Profile](Docs/Profile.jpeg)
 
-* **إدارة الحساب والأمان (`Identity / Account Manage`):** تُظهر تخصيص صفحات `Index` و`Email` (مع التحقق بكلمة المرور الحالية) و`ChangePassword` و`TwoFactorAuthentication` و`PersonalData` بنفس تصميم النظام.
-
-  `![Account Management](docs/screenshots/account-manage.png)`
-
-* **اللغات والاتجاه والأوضاع البصرية (`RTL / LTR & Dark / Light Mode`):** تُظهر التبديل بين العربية (`RTL`) والإنجليزية (`LTR`) وبين الوضع الليلي والنهاري عبر الصفحات.
-
-  `![RTL LTR and Theme Modes](docs/screenshots/themes-rtl-ltr.png)`
-
+* **لقطة إضافية للواجهة / الثيم:**
+  ![UI Showcase](Docs/WhatsApp%20Image%202026-12-18%20at%201.40.23%20PM.jpeg)
 ---
 
 <a id="challenges-solutions"></a>
@@ -332,18 +333,18 @@
 
 * **المشروع:** VitaCare — Smart Pharmacy Management System
 * **المبادرة / التراك:** DEPI — Full Stack .NET Track | ITC
-* **المشرف:** `[Supervisor Name]`
+* **المشرف:** `[Eng.Ibrahim Abd Al Hameed]`
 * **أعضاء الفريق:**
-  1. `[Member 1 Name]` — `[Role]`
-  2. `[Member 2 Name]` — `[Role]`
-  3. `[Member 3 Name]` — `[Role]`
-  4. `[Member 4 Name]` — `[Role]`
-  5. `[Member 5 Name]` — `[Role]`
+  1. `[Eslam Mohammad Fathy]` — `[Leader & Analyst & Sales & Medicines]`
+  2. `[Marwan Gomaa]` — `[Inventory and FEFO]`
+  3. `[Abd Al-Rahman Ayman Hassan]` — `[Point Of Sales (POS)]`
+  4. `[Hana Wael]` — `[Purchases]`
+  5. `[Mariam Mohammad]` — `[UI & Reports & Dashboard]`
 
 ### روابط التسليم المطلوبة
 
-* **مستودع الكود (`GitHub Repository`):** `[GitHub Repo URL]`
-* **الفيديو التعريفي (3 دقائق - MP4 1080p):** `[Video Link - Google Drive / YouTube]`
-* **الإنفوجرافيك (16:9):** `[Infographic Link - Google Drive]`
-* **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[Presentation Link]`
-* **كتيب المشروع (`Project Booklet PDF`):** `[PDF Booklet Link]`
+* **مستودع الكود (`GitHub Repository`):** `[https://github.com/EslamElattar-UI/SHR5_SWD5_S1_TEAM5/tree/main/VitaCare_Final]`
+* **الفيديو التعريفي (3 دقائق - MP4 1080p):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
+* **الإنفوجرافيك (16:9):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
+* **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
+* **كتيب المشروع (`Project Booklet PDF`):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
