@@ -341,10 +341,14 @@
   4. `[Hana Wael]` — `[Purchases]`
   5. `[Mariam Mohammad]` — `[UI & Reports & Dashboard]`
 
-### روابط التسليم المطلوبة
+##<div dir="rtl">
 
-* **مستودع الكود (`GitHub Repository`):** `[https://github.com/EslamElattar-UI/SHR5_SWD5_S1_TEAM5/tree/main/VitaCare_Final]`
-* **الفيديو التعريفي (3 دقائق - MP4 1080p):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
-* **الإنفوجرافيك (16:9):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
-* **العرض التقديمي (`Presentation` + نسخة `PDF`):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
-* **كتيب المشروع (`Project Booklet PDF`):** `[https://drive.google.com/drive/folders/1hU4-iED4dgkEs5_RzO1day-BiPPJoz8r?usp=sharing]`
+## روابط التسليم المطلوبة
+
+- **مستودع الكود:** [GitHub Repository](https://github.com/EslamElattar-UI/SHR5_SWD5_S1_TEAM5/tree/main/VitaCare_Final)
+- **الفيديو التعريفي (3 دقائق - MP4 1080p):** [Google Drive Folder](https://drive.google.com/drive/folders/FOLDER_ID?usp=sharing)
+- **الإنفوجرافيك (16:9):** [Google Drive Folder](https://drive.google.com/drive/folders/FOLDER_ID?usp=sharing)
+- **العرض التقديمي (PDF + Presentation):** [Google Drive Folder](https://drive.google.com/drive/folders/FOLDER_ID?usp=sharing)
+- **كتيب المشروع (Project Booklet PDF):** [Google Drive Folder](https://drive.google.com/drive/folders/FOLDER_ID?usp=sharing)
+
+</div>
